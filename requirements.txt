@@ -28,9 +28,11 @@ GEOparse>=2.0.4
 six>=1.16.0
 requests>=2.31.0
 
-# Deep Learning Baseline (Bonus B1)
-torch>=2.2.0
+# Deep Learning & Tabular Foundation Baselines (Bonus B1, B2)
+# For NVIDIA GPUs, install CUDA-enabled PyTorch wheels (e.g. --index-url https://download.pytorch.org/whl/cu126)
+torch>=2.5.0
 torchvision>=0.17.0
+tabpfn>=2.0.0
 
 # Experiment Utilities
 tqdm>=4.66.0
