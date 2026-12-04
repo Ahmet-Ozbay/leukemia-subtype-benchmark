@@ -2,14 +2,14 @@
 CLI orchestrator for probe-to-gene symbol mapping and cross-platform cohort harmonization.
 
 Executes:
-1. Extraction and persistence of platform annotations (GPL80 for Golub, GPL96 for GSE51082).
-2. Cross-platform overlap calculation and biomarker tracking tables (Rubric A3 & F5).
-3. (Optional --collapse) Zero-leakage aggregation into gene-level matrices.
-4. (Optional --harmonize) Alignment to the shared ~5,958 HUGO gene intersection.
+1. Extraction and persistence of platform annotations (GPL80 for Golub, GPL96 for GSE51082, GPL570 for MILE).
+2. Cross-platform overlap calculation, shared vocabulary persistence, and biomarker tracking tables (Rubric A3 & F5).
+3. (Optional --collapse) Aggregation into gene-level matrices.
+4. (Optional --harmonize) Alignment to the shared HUGO gene intersection across cohorts.
 
 Usage:
     python -m src.data.map_genes
-    python -m src.data.map_genes --collapse --harmonize --strategy max_variance
+    python -m src.data.map_genes --target all --collapse --harmonize --strategy max_variance
     python -m src.data.map_genes --drop-multi-mapped
 """
 
@@ -38,8 +38,11 @@ from src.data.annotations import (
     collapse_dataset,
     extract_golub_annotations,
     extract_gse51082_annotations,
+    extract_mile_annotations,
     generate_harmonization_report,
+    get_shared_gene_symbols,
     harmonize_cohort_genes,
+    save_shared_gene_vocabulary,
 )
 
 
@@ -56,6 +59,7 @@ def run_mapping_pipeline(
 
     golub_mapping = None
     gse51082_mapping = None
+    mile_mapping = None
 
     # 1. Extraction of annotations
     if target in ("golub", "all"):
@@ -72,15 +76,29 @@ def run_mapping_pipeline(
             drop_multi_mapped=drop_multi_mapped,
         )
 
-    # 2. Harmonization report and biomarker tracking
+    if target in ("mile", "all"):
+        print("\n[*] Step 1C: Extracting MILE / Haferlach et al. (HG-U133 Plus 2.0 / GPL570) annotations...")
+        mile_mapping = extract_mile_annotations(
+            out_dir=ANNOTATIONS_DIR,
+            drop_multi_mapped=drop_multi_mapped,
+        )
+
+    # 2. Harmonization report, shared vocabulary, and biomarker tracking
     if golub_mapping is not None and gse51082_mapping is not None:
-        print("\n[*] Step 2: Generating cross-platform harmonization & biomarker reports (Golub <-> GSE51082)...")
+        print("\n[*] Step 2: Generating cross-platform harmonization & biomarker reports...")
         generate_harmonization_report(
             golub_mapping=golub_mapping,
             secondary_mapping=gse51082_mapping,
             secondary_name="Agarwal et al. (GSE51082)",
+            mile_mapping=mile_mapping,
             out_dir=TABLES_DIR,
         )
+        if mile_mapping is not None:
+            shared_3way = get_shared_gene_symbols(golub_mapping, gse51082_mapping, mile_mapping)
+            save_shared_gene_vocabulary(
+                shared_genes=shared_3way,
+                out_path=ANNOTATIONS_DIR / "shared_genes_3way.json",
+            )
 
     def _locate_probe_file(name: str) -> Path:
         cand = PROBE_DATA_DIR / name
@@ -88,7 +106,7 @@ def run_mapping_pipeline(
             return cand
         return PROCESSED_DATA_DIR / name
 
-    # 3. Optional Gene-level Collapsing (Zero-Leakage)
+    # 3. Optional Gene-level Collapsing
     if do_collapse:
         print(f"\n[*] Step 3: Collapsing probe-level matrices to gene level (Strategy: {strategy})...")
         if target in ("golub", "all") and golub_mapping is not None:
@@ -148,15 +166,30 @@ def run_mapping_pipeline(
                 c_eda.to_parquet(GENE_DATA_DIR / "gse51082_full_eda_genes.parquet")
                 print(f"    [+] Saved: {GENE_DATA_DIR.name}/gse51082_full_eda_genes.parquet (Shape: {c_eda.shape})")
 
+        if target in ("mile", "all") and mile_mapping is not None:
+            mile_p = _locate_probe_file("mile_all_aml.parquet")
+            if mile_p.exists():
+                mile_df = pd.read_parquet(mile_p)
+                c_mile, _ = collapse_dataset(
+                    train_df=mile_df,
+                    mapping_df=mile_mapping,
+                    strategy=strategy,
+                    drop_multi_mapped=drop_multi_mapped,
+                )
+                c_mile.to_parquet(GENE_DATA_DIR / "mile_all_aml_genes.parquet")
+                print(f"    [+] Saved: {GENE_DATA_DIR.name}/mile_all_aml_genes.parquet (Shape: {c_mile.shape})")
+
     # 4. Optional Cross-Platform Harmonization
     if do_harmonize:
         print("\n[*] Step 4: Harmonizing cohorts on shared HUGO gene symbols...")
         golub_full_p = _locate_probe_file("golub_full_72.parquet")
         gse_aml_p = _locate_probe_file("gse51082_all_aml.parquet")
+        mile_p = _locate_probe_file("mile_all_aml.parquet")
 
         if golub_full_p.exists() and gse_aml_p.exists() and golub_mapping is not None and gse51082_mapping is not None:
             golub_df = pd.read_parquet(golub_full_p)
             gse_df = pd.read_parquet(gse_aml_p)
+            mile_df = pd.read_parquet(mile_p) if (mile_p.exists() and mile_mapping is not None) else None
             harmonize_cohort_genes(
                 golub_df=golub_df,
                 secondary_df=gse_df,
@@ -166,6 +199,8 @@ def run_mapping_pipeline(
                 strategy=strategy,
                 drop_multi_mapped=drop_multi_mapped,
                 out_dir=HARMONIZED_DATA_DIR,
+                mile_df=mile_df,
+                mile_mapping=mile_mapping if mile_df is not None else None,
             )
         else:
             print("[!] Cannot harmonize: ensure required probe parquets and mappings are available.")
@@ -181,9 +216,9 @@ def main():
         "--dataset",
         "--target",
         dest="dataset",
-        choices=["golub", "gse51082", "all"],
+        choices=["golub", "gse51082", "mile", "all"],
         default="all",
-        help="Target cohort for annotation extraction: 'golub', 'gse51082', or 'all' (default).",
+        help="Target cohort for annotation extraction: 'golub', 'gse51082', 'mile', or 'all' (default).",
     )
     parser.add_argument(
         "--strategy",
@@ -204,7 +239,7 @@ def main():
     parser.add_argument(
         "--harmonize",
         action="store_true",
-        help="Harmonize Golub and GSE51082 into identical shared-gene feature matrices.",
+        help="Harmonize cohorts into identical shared-gene feature matrices.",
     )
     args = parser.parse_args()
 

@@ -6,11 +6,23 @@ strictly on training folds/partitions, eliminating feature-selection test leakag
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.utils.validation import check_is_fitted
+
+DEFAULT_META_COLS = (
+    "label",
+    "subtype",
+    "tissue",
+    "disease",
+    "stage",
+    "patient_id",
+    "sample_id",
+    "title",
+)
 
 
 class ProbeCollapser(BaseEstimator, TransformerMixin):
@@ -22,6 +34,8 @@ class ProbeCollapser(BaseEstimator, TransformerMixin):
         mapping_df: DataFrame containing at least ['probe_id', 'gene_symbol', 'is_mapped'].
         strategy: Aggregation strategy: 'max_variance' (default), 'mean', or 'median'.
         drop_multi_mapped: If True, excludes probes mapping to multiple genes.
+        target_genes: Optional sequence of HUGO gene symbols to restrict and order
+            the collapsed output columns deterministically (e.g. shared cross-platform genes).
     """
 
     def __init__(
@@ -29,35 +43,30 @@ class ProbeCollapser(BaseEstimator, TransformerMixin):
         mapping_df: pd.DataFrame,
         strategy: str = "max_variance",
         drop_multi_mapped: bool = False,
+        target_genes: Optional[Sequence[str]] = None,
     ):
         self.mapping_df = mapping_df
         self.strategy = strategy
         self.drop_multi_mapped = drop_multi_mapped
+        self.target_genes = target_genes
 
-        allowed_strategies = ("max_variance", "mean", "median")
-        if self.strategy not in allowed_strategies:
-            raise ValueError(f"Unknown strategy '{self.strategy}'. Allowed: {allowed_strategies}")
-
-        # Fitted attributes
-        self.selected_probes_: Dict[str, str] = {}  # gene_symbol -> probe_id (for max_variance)
-        self.gene_to_probes_: Dict[str, List[str]] = {}  # gene_symbol -> [probe_ids] (for mean/median)
-        self.gene_symbols_: List[str] = []
-        self.feature_names_in_: List[str] = []
-
-    def fit(self, X: Union[pd.DataFrame, np.ndarray], y: any = None) -> ProbeCollapser:
+    def fit(self, X: pd.DataFrame, y: object = None) -> ProbeCollapser:
         """
         Fits probe selection strictly on training data X.
 
         For 'max_variance', computes probe variances strictly on X and selects the
         probe with highest sample variance for each gene symbol.
         """
-        if isinstance(X, pd.DataFrame):
-            feature_names = list(X.columns)
-            X_df = X
-        else:
+        allowed_strategies = ("max_variance", "mean", "median")
+        if self.strategy not in allowed_strategies:
+            raise ValueError(f"Unknown strategy '{self.strategy}'. Allowed: {allowed_strategies}")
+
+        if not isinstance(X, pd.DataFrame):
             raise TypeError("ProbeCollapser expects X to be a pandas DataFrame with probe IDs as column names.")
 
-        self.feature_names_in_ = feature_names
+        feature_names = list(X.columns)
+        self.feature_names_in_ = np.asarray(feature_names, dtype=object)
+        self.n_features_in_ = len(feature_names)
 
         # Filter annotation mapping to valid, expressed probes
         valid_map = self.mapping_df[self.mapping_df["is_mapped"]].copy()
@@ -67,29 +76,43 @@ class ProbeCollapser(BaseEstimator, TransformerMixin):
         available_probes = set(feature_names)
         valid_map = valid_map[valid_map["probe_id"].isin(available_probes)]
 
-        if valid_map.empty:
-            raise ValueError("No mapped probes found in input DataFrame columns.")
+        if self.target_genes is not None:
+            target_list = list(self.target_genes)
+            target_set = set(target_list)
+            valid_map = valid_map[valid_map["gene_symbol"].isin(target_set)]
+            found_genes = set(valid_map["gene_symbol"].unique())
+            missing_genes = sorted(target_set - found_genes)
+            if missing_genes:
+                preview = ", ".join(missing_genes[:10])
+                raise ValueError(
+                    f"Missing {len(missing_genes)} requested target_genes in mapped probes "
+                    f"(first up to 10: {preview})."
+                )
+            ordered_genes = target_list
+        else:
+            if valid_map.empty:
+                raise ValueError("No mapped probes found in input DataFrame columns.")
+            ordered_genes = sorted(valid_map["gene_symbol"].unique().tolist())
+
+        self.gene_symbols_: List[str] = ordered_genes
 
         if self.strategy == "max_variance":
-            # Compute probe variances strictly on training fold X
             probes_to_calc = valid_map["probe_id"].unique()
-            variances = X_df[probes_to_calc].var(axis=0)
+            variances = X[probes_to_calc].var(axis=0)
 
-            # Join variance and rank probes per gene symbol
             scored_map = valid_map.copy()
             scored_map["variance"] = scored_map["probe_id"].map(variances)
 
             # Sort descending by variance, tie-breaking by probe_id for strict determinism
             scored_map = scored_map.sort_values(by=["variance", "probe_id"], ascending=[False, True])
-            best_probes = scored_map.groupby("gene_symbol").first()
+            best_probes = scored_map.groupby("gene_symbol", sort=False).first()
 
-            self.selected_probes_ = best_probes["probe_id"].to_dict()
-            self.gene_symbols_ = sorted(self.selected_probes_.keys())
-
-        elif self.strategy in ("mean", "median"):
-            grouped = valid_map.groupby("gene_symbol")["probe_id"].unique().to_dict()
-            self.gene_to_probes_ = {g: list(p) for g, p in grouped.items()}
-            self.gene_symbols_ = sorted(self.gene_to_probes_.keys())
+            self.selected_probes_: Dict[str, str] = best_probes["probe_id"].to_dict()
+            self.gene_to_probes_: Dict[str, List[str]] = {}
+        else:
+            grouped = valid_map.groupby("gene_symbol", sort=False)["probe_id"].unique().to_dict()
+            self.gene_to_probes_ = {g: list(grouped[g]) for g in self.gene_symbols_}
+            self.selected_probes_ = {}
 
         return self
 
@@ -97,40 +120,37 @@ class ProbeCollapser(BaseEstimator, TransformerMixin):
         """
         Transforms probe-level DataFrame into gene-level DataFrame using fitted mappings.
         """
+        check_is_fitted(self, ["gene_symbols_"])
+
         if not isinstance(X, pd.DataFrame):
             raise TypeError("ProbeCollapser expects X to be a pandas DataFrame.")
 
-        if not self.gene_symbols_:
-            raise RuntimeError("ProbeCollapser has not been fitted. Call fit() before transform().")
-
         if self.strategy == "max_variance":
-            # Extract the frozen selected probes chosen during fit()
             target_cols = [self.selected_probes_[g] for g in self.gene_symbols_]
             collapsed = X[target_cols].copy()
             collapsed.columns = self.gene_symbols_
             return collapsed
 
-        elif self.strategy == "mean":
-            result_dict = {}
-            for gene in self.gene_symbols_:
-                probes = self.gene_to_probes_[gene]
-                if len(probes) == 1:
-                    result_dict[gene] = X[probes[0]]
-                else:
-                    result_dict[gene] = X[probes].mean(axis=1)
-            return pd.DataFrame(result_dict, index=X.index)
+        # Vectorized aggregation for 'mean' and 'median'
+        probe_list: List[str] = []
+        gene_labels: List[str] = []
+        for gene in self.gene_symbols_:
+            probes = self.gene_to_probes_[gene]
+            probe_list.extend(probes)
+            gene_labels.extend([gene] * len(probes))
 
-        elif self.strategy == "median":
-            result_dict = {}
-            for gene in self.gene_symbols_:
-                probes = self.gene_to_probes_[gene]
-                if len(probes) == 1:
-                    result_dict[gene] = X[probes[0]]
-                else:
-                    result_dict[gene] = X[probes].median(axis=1)
-            return pd.DataFrame(result_dict, index=X.index)
+        sub_t = X[probe_list].T
+        sub_t["_gene_symbol"] = gene_labels
+        grouped = sub_t.groupby("_gene_symbol", sort=False)
+        agg = grouped.mean() if self.strategy == "mean" else grouped.median()
+        result = agg.T[self.gene_symbols_]
+        result.index = X.index
+        return result
 
-        raise ValueError(f"Unhandled strategy: {self.strategy}")
+    def get_feature_names_out(self, input_features: Optional[Sequence[str]] = None) -> np.ndarray:
+        """Returns output HUGO gene symbol feature names for scikit-learn pipelines."""
+        check_is_fitted(self, ["gene_symbols_"])
+        return np.asarray(self.gene_symbols_, dtype=object)
 
 
 def collapse_dataset(
@@ -139,22 +159,24 @@ def collapse_dataset(
     mapping_df: Optional[pd.DataFrame] = None,
     strategy: str = "max_variance",
     drop_multi_mapped: bool = False,
+    target_genes: Optional[Sequence[str]] = None,
 ) -> Tuple[pd.DataFrame, Optional[pd.DataFrame]]:
     """
     Collapses probe-level datasets into gene-level datasets with provable zero leakage:
     Variance-based selection fits strictly on train_df, and the fitted mapping transforms test_df.
-    Metadata columns ('label', 'subtype') are preserved.
+    Metadata columns are preserved intact.
     """
     if mapping_df is None:
         raise ValueError("mapping_df must be provided.")
 
-    meta_cols = [c for c in ["label", "subtype"] if c in train_df.columns]
+    meta_cols = [c for c in DEFAULT_META_COLS if c in train_df.columns]
     feature_cols = [c for c in train_df.columns if c not in meta_cols]
 
     collapser = ProbeCollapser(
         mapping_df=mapping_df,
         strategy=strategy,
         drop_multi_mapped=drop_multi_mapped,
+        target_genes=target_genes,
     )
 
     X_train = train_df[feature_cols]
@@ -165,9 +187,10 @@ def collapse_dataset(
 
     collapsed_test = None
     if test_df is not None:
-        X_test = test_df[feature_cols]
+        test_meta_cols = [c for c in DEFAULT_META_COLS if c in test_df.columns]
+        test_feature_cols = [c for c in test_df.columns if c not in test_meta_cols]
+        X_test = test_df[test_feature_cols]
         collapsed_X_test = collapser.transform(X_test)
-        test_meta_cols = [c for c in meta_cols if c in test_df.columns]
         collapsed_test = pd.concat([collapsed_X_test, test_df[test_meta_cols]], axis=1)
 
     return collapsed_train, collapsed_test
