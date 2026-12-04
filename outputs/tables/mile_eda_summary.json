@@ -1,0 +1,253 @@
+{
+  "total_samples": 2096,
+  "subtype_counts_full": {
+    "ALL": 750,
+    "AML": 542,
+    "CLL": 448,
+    "MDS": 206,
+    "CML": 76,
+    "Non-leukemia": 74
+  },
+  "disease_counts_full": {
+    "CLL": 448,
+    "AML with normal karyotype + other abnormalities": 351,
+    "c-ALL/Pre-B-ALL without t(9;22)": 237,
+    "MDS": 206,
+    "T-ALL": 174,
+    "c-ALL/Pre-B-ALL with t(9;22)": 122,
+    "CML": 76,
+    "Non-leukemia and healthy bone marrow": 74,
+    "Pro-B-ALL with t(11q23)/MLL": 70,
+    "ALL with t(12;21)": 58,
+    "AML complex aberrant karyotype": 48,
+    "ALL with hyperdiploid karyotype": 40,
+    "AML with t(8;21)": 40,
+    "AML with t(11q23)/MLL": 38,
+    "AML with t(15;17)": 37,
+    "ALL with t(1;19)": 36,
+    "AML with inv(16)/t(16;16)": 28,
+    "mature B-ALL with t(8;14)": 13
+  },
+  "acute_stage_breakdown": {
+    "ALL": {
+      "Stage 1": 750
+    },
+    "AML": {
+      "Stage 1": 542
+    }
+  },
+  "distribution_dqn3": {
+    "n_samples_acute": 1292,
+    "n_genes": 22811,
+    "n_nan": 0,
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.24759039282798767,
+    "mean": 0.28160250885823246,
+    "std": 0.18980343401222433,
+    "skewness": 0.6917800747695656
+  },
+  "tissue_confounding": {
+    "contingency_acute_ALL_vs_AML": {
+      "ALL": {
+        "Bone marrow": 710,
+        "Peripheral blood": 40
+      },
+      "AML": {
+        "Bone marrow": 501,
+        "Peripheral blood": 41
+      }
+    },
+    "odds_ratio_pb_in_aml_vs_all": 1.4525948103792414,
+    "woolf_95_ci": [
+      0.9258901902171081,
+      2.278922171803043
+    ],
+    "fisher_p_value": 0.10504880597101618,
+    "all_classes_tissue_breakdown": {
+      "ALL": {
+        "Bone marrow": 710,
+        "Peripheral blood": 40
+      },
+      "AML": {
+        "Bone marrow": 501,
+        "Peripheral blood": 41
+      },
+      "CLL": {
+        "Bone marrow": 0,
+        "Peripheral blood": 448
+      },
+      "CML": {
+        "Bone marrow": 66,
+        "Peripheral blood": 10
+      },
+      "MDS": {
+        "Bone marrow": 206,
+        "Peripheral blood": 0
+      },
+      "Non-leukemia": {
+        "Bone marrow": 73,
+        "Peripheral blood": 1
+      }
+    }
+  },
+  "manifold_separability": {
+    "pca_pc1_var_pct": 7.497391694867582,
+    "pca_pc2_var_pct": 6.556816544948613,
+    "pca_cumvar_15_pct": 33.80584433826494,
+    "pca_2d_silhouette": 0.3032905479998323,
+    "umap_2d_silhouette": 0.4162302315235138
+  },
+  "canonical_biomarkers_mile": {
+    "CD19": {
+      "mean_ALL_dqn3": 0.6475584551592668,
+      "mean_AML_dqn3": 0.35063115552727586,
+      "diff_AML_minus_ALL": -0.29692729963199094,
+      "cohens_d": -1.7162325056227692,
+      "t_stat": -33.464738031188695,
+      "p_welch": 4.991977655557192e-173,
+      "fdr_welch": 4.233821049119443e-171,
+      "fdr_mwu": 2.9617512841327035e-95,
+      "rank_by_p_welch": 64
+    },
+    "CD33": {
+      "mean_ALL_dqn3": 0.23960050240516043,
+      "mean_AML_dqn3": 0.5766544528889755,
+      "diff_AML_minus_ALL": 0.33705395048381515,
+      "cohens_d": 2.2362992511237842,
+      "t_stat": 41.087214420018014,
+      "p_welch": 8.07111693858511e-236,
+      "fdr_welch": 3.129287338759998e-233,
+      "fdr_mwu": 2.658530764612372e-155,
+      "rank_by_p_welch": 14
+    },
+    "CST3": {
+      "mean_ALL_dqn3": 0.47671995969613395,
+      "mean_AML_dqn3": 0.7460911076007294,
+      "diff_AML_minus_ALL": 0.26937114790459543,
+      "cohens_d": 2.3873256089095687,
+      "t_stat": 42.740859897443144,
+      "p_welch": 1.5462814302156277e-243,
+      "fdr_welch": 9.325795114678253e-241,
+      "fdr_mwu": 1.655780043385239e-157,
+      "rank_by_p_welch": 9
+    },
+    "FAH": {
+      "mean_ALL_dqn3": 0.39629607465863226,
+      "mean_AML_dqn3": 0.5697056667611168,
+      "diff_AML_minus_ALL": 0.17340959210248452,
+      "cohens_d": 2.234591518476803,
+      "t_stat": 40.834770943371865,
+      "p_welch": 3.0018379418881217e-233,
+      "fdr_welch": 1.0862650899045815e-230,
+      "fdr_mwu": 1.5231938642196716e-160,
+      "rank_by_p_welch": 15
+    },
+    "LYZ": {
+      "mean_ALL_dqn3": 0.5848578201433022,
+      "mean_AML_dqn3": 0.8039327755405454,
+      "diff_AML_minus_ALL": 0.2190749553972432,
+      "cohens_d": 1.3281853535645662,
+      "t_stat": 24.848529964464138,
+      "p_welch": 1.0840944390186481e-111,
+      "fdr_welch": 2.898751041868582e-110,
+      "fdr_mwu": 2.9505718255723782e-105,
+      "rank_by_p_welch": 203
+    },
+    "MME": {
+      "mean_ALL_dqn3": 0.5410576702778538,
+      "mean_AML_dqn3": 0.14930100960620915,
+      "diff_AML_minus_ALL": -0.3917566606716446,
+      "cohens_d": -1.7784563606399204,
+      "t_stat": -34.9222926021013,
+      "p_welch": 3.084718708433819e-182,
+      "fdr_welch": 3.1592175753544846e-180,
+      "fdr_mwu": 1.524177732833385e-113,
+      "rank_by_p_welch": 53
+    },
+    "MPO": {
+      "mean_ALL_dqn3": 0.46891895879556733,
+      "mean_AML_dqn3": 0.7338168531848716,
+      "diff_AML_minus_ALL": 0.2648978943893042,
+      "cohens_d": 1.4984433224916802,
+      "t_stat": 26.402864151062595,
+      "p_welch": 3.3729148280932355e-120,
+      "fdr_welch": 1.123201330484054e-118,
+      "fdr_mwu": 1.4320955001133458e-104,
+      "rank_by_p_welch": 163
+    }
+  },
+  "cross_platform_concordance": {
+    "golub_vs_mile": {
+      "n_shared_genes": 5428,
+      "signed_spearman_rho": 0.5008097936012221,
+      "signed_spearman_p": 0.0,
+      "unsigned_spearman_rho": 0.2713617951408481,
+      "unsigned_spearman_p": 3.0008406782988846e-92,
+      "top50_overlap_count": 18,
+      "top50_overlap_genes": [
+        "APLP2",
+        "BLK",
+        "CD302",
+        "CD33",
+        "CD63",
+        "CD79A",
+        "CFD",
+        "CST3",
+        "CTSA",
+        "DNTT",
+        "FAH",
+        "IL18",
+        "PLEK",
+        "POU2AF1",
+        "PYGL",
+        "RAG1",
+        "VPREB1",
+        "ZYX"
+      ],
+      "top50_hypergeom_p": 1.071304242289858e-25
+    },
+    "gse51082_vs_mile": {
+      "n_shared_genes": 5428,
+      "signed_spearman_rho": 0.5312127288338898,
+      "signed_spearman_p": 0.0,
+      "unsigned_spearman_rho": 0.24766741225299224,
+      "unsigned_spearman_p": 1.1368796030012573e-76,
+      "top50_overlap_count": 11,
+      "top50_overlap_genes": [
+        "APLP2",
+        "ASAH1",
+        "CD151",
+        "CD302",
+        "CD33",
+        "CHRFAM7A",
+        "CTSA",
+        "DNTT",
+        "FRY",
+        "IL18",
+        "PYGL"
+      ],
+      "top50_hypergeom_p": 3.603909766830738e-13
+    },
+    "golub_vs_gse51082": {
+      "n_shared_genes": 5428,
+      "signed_spearman_rho": 0.4064611809417097,
+      "signed_spearman_p": 4.606045591714887e-215,
+      "unsigned_spearman_rho": 0.10437206661068411,
+      "unsigned_spearman_p": 1.269080821208821e-14,
+      "top50_overlap_count": 9,
+      "top50_overlap_genes": [
+        "APLP2",
+        "CD302",
+        "CD33",
+        "CTSA",
+        "DNTT",
+        "IL18",
+        "LYN",
+        "PYGL",
+        "TCF3"
+      ],
+      "top50_hypergeom_p": 4.234006501675487e-10
+    }
+  }
+}
