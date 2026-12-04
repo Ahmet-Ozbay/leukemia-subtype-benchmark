@@ -47,27 +47,41 @@ class BaseDatasetProcessor(ABC):
         """
         pass
 
+    @staticmethod
+    def _resolve_scale_mode(is_log2: bool, scale_mode: str | None) -> str:
+        """Resolves scaling regime ('linear', 'log2', or 'dqn') while preserving backward compatibility."""
+        mode = scale_mode if scale_mode is not None else ("log2" if is_log2 else "linear")
+        allowed = ("linear", "log2", "dqn")
+        if mode not in allowed:
+            raise ValueError(f"Unknown scale_mode '{mode}'. Allowed: {allowed}")
+        return mode
+
     def clean_microarray_matrix(
         self,
         expr_df: pd.DataFrame,
         clip_min: float = EXPRESSION_CLIP_MIN,
         clip_max: float = EXPRESSION_CLIP_MAX,
         is_log2: bool = False,
+        scale_mode: str | None = None,
+        impute_missing: bool = True,
     ) -> pd.DataFrame:
         """
         Applies standard biomedical microarray quality controls:
         1. Casts non-numeric tokens and infinite sensor values to NaN.
-        2. If is_log2 is False (linear intensities, e.g. Golub), clips raw intensities
-           to [clip_min, clip_max] to remove saturation/noise.
-           If is_log2 is True (e.g. RMA pre-normalized), preserves log2 scale without linear clipping.
-        3. Imputes missing values using probe-wise medians.
+        2. Handles intensity scale regime:
+           - 'linear' (default): clips raw intensities to [clip_min, clip_max].
+           - 'log2': preserves RMA log2 scale without linear clipping.
+           - 'dqn': preserves beta-quantile normalized [0, 1] scale without clipping.
+        3. Optionally imputes missing values using probe-wise medians.
         """
+        mode = self._resolve_scale_mode(is_log2=is_log2, scale_mode=scale_mode)
         cleaned = expr_df.copy().replace([np.inf, -np.inf], np.nan)
         cleaned = cleaned.apply(pd.to_numeric, errors="coerce")
-        if not is_log2:
+        if mode == "linear":
             cleaned = cleaned.clip(lower=clip_min, upper=clip_max)
 
-        if cleaned.isna().sum().sum() > 0:
+        n_missing = int(cleaned.isna().sum().sum())
+        if n_missing > 0 and impute_missing:
             cleaned = cleaned.fillna(cleaned.median())
 
         return cleaned
@@ -76,17 +90,20 @@ class BaseDatasetProcessor(ABC):
         self,
         df: pd.DataFrame,
         is_log2: bool = False,
+        scale_mode: str | None = None,
         meta_cols: tuple[str, ...] = (
             "label",
             "subtype",
             "tissue",
             "disease",
+            "stage",
             "patient_id",
             "sample_id",
             "title",
         ),
     ) -> None:
         """Enforces runtime invariant checks before serialization."""
+        mode = self._resolve_scale_mode(is_log2=is_log2, scale_mode=scale_mode)
         assert "label" in df.columns, "Output DataFrame missing mandatory 'label' column."
         assert "subtype" in df.columns, "Output DataFrame missing mandatory 'subtype' column."
         assert not df["label"].isna().any(), "Found unlabeled samples in target column."
@@ -96,9 +113,12 @@ class BaseDatasetProcessor(ABC):
         assert not np.isnan(X).any(), "Sanitized feature space contains NaNs."
         assert not np.isinf(X).any(), "Sanitized feature space contains infinite values."
 
-        if is_log2:
+        if mode == "log2":
             assert X.min() >= 0.0, f"Values below minimum expected log2 expression (0.0): {X.min()}."
             assert X.max() <= 25.0, f"Values above maximum expected log2 expression (25.0): {X.max()}."
+        elif mode == "dqn":
+            assert X.min() >= -1e-6, f"Values below minimum expected DQN3 expression (0.0): {X.min()}."
+            assert X.max() <= 1.0 + 1e-6, f"Values above maximum expected DQN3 expression (1.0): {X.max()}."
         else:
             assert (
                 X.min() >= EXPRESSION_CLIP_MIN

@@ -67,7 +67,7 @@ def load_dataset(
             else:
                 filename = "gse51082_all_aml_genes.parquet"
         else:
-            filename = f"{cohort}_full_genes.parquet"
+            filename = "mile_all_aml_genes.parquet"
         search_dirs = [GENE_DATA_DIR, PROCESSED_DATA_DIR]
     elif level == "probes":
         if cohort == "golub":
@@ -83,13 +83,24 @@ def load_dataset(
             else:
                 filename = "gse51082_all_aml.parquet"
         else:
-            filename = f"{cohort}_full.parquet"
+            if split in ("metadata", "full_meta", "eda", "full_eda"):
+                filename = "mile_metadata_full.parquet"
+            else:
+                filename = "mile_all_aml.parquet"
         search_dirs = [PROBE_DATA_DIR, PROCESSED_DATA_DIR]
 
     for d in search_dirs:
         filepath = d / filename
         if filepath.exists():
             return pd.read_parquet(filepath)
+
+    # Backward-compatible fallback for legacy mile_full naming
+    if cohort == "mile" and split not in ("metadata", "full_meta", "eda", "full_eda"):
+        legacy_name = "mile_full_genes.parquet" if level == "genes" else "mile_full.parquet"
+        for d in search_dirs:
+            legacy_path = d / legacy_name
+            if legacy_path.exists():
+                return pd.read_parquet(legacy_path)
 
     dirs_str = ", ".join(str(d) for d in search_dirs)
     raise FileNotFoundError(
