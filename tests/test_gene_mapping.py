@@ -11,6 +11,7 @@ Verifies:
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.base import clone
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -33,6 +34,7 @@ from src.data.annotations import (
     get_shared_gene_symbols,
     harmonize_cohort_genes,
     load_annotation_mapping,
+    load_shared_gene_vocabulary,
 )
 
 
@@ -46,6 +48,12 @@ def golub_mapping() -> pd.DataFrame:
 def gse51082_mapping() -> pd.DataFrame:
     """Fixture providing GSE51082 GPL96 annotation table."""
     return load_annotation_mapping("gse51082", annotations_dir=ANNOTATIONS_DIR)
+
+
+@pytest.fixture(scope="module")
+def mile_mapping() -> pd.DataFrame:
+    """Fixture providing MILE GPL570 annotation table."""
+    return load_annotation_mapping("mile", annotations_dir=ANNOTATIONS_DIR)
 
 
 # ==============================================================================
@@ -117,6 +125,25 @@ def test_gse51082_annotation_coverage_and_schema(gse51082_mapping):
         assert len(diff) == 0, f"Unmapped feature probes found in GSE51082: {diff}"
 
 
+def test_mile_annotation_coverage_and_schema(mile_mapping):
+    """Verifies GPL570 schema (54,675 probes) and 100% coverage of mile_all_aml.parquet probes."""
+    assert len(mile_mapping) == 54675, f"Expected 54675 MILE probes, got {len(mile_mapping)}"
+
+    controls = mile_mapping[mile_mapping["probe_id"].str.startswith("AFFX-")]
+    assert len(controls) > 0
+    assert controls["is_control"].all()
+    assert not controls["is_mapped"].any()
+
+    mile_p = PROBE_DATA_DIR / "mile_all_aml.parquet"
+    if mile_p.exists():
+        mile_df = pd.read_parquet(mile_p)
+        meta_cols = {"label", "subtype", "tissue", "disease", "stage", "patient_id", "sample_id", "title"}
+        features = [c for c in mile_df.columns if c not in meta_cols]
+        assert len(features) >= 54000
+        diff = set(features) - set(mile_mapping["probe_id"])
+        assert len(diff) == 0, f"Unmapped feature probes found in MILE: {diff}"
+
+
 # ==============================================================================
 # 2. Canonical Leukemia Biomarker Cross-Platform Alignment
 # ==============================================================================
@@ -150,6 +177,25 @@ def test_shared_gene_overlap(golub_mapping, gse51082_mapping):
     shared = get_shared_gene_symbols(golub_mapping, gse51082_mapping)
     assert len(shared) == 5428, f"Expected 5428 shared genes, got {len(shared)}"
     assert all(isinstance(s, str) and len(s) > 0 for s in shared)
+
+
+def test_key_biomarkers_mapped_in_all_three_cohorts(golub_mapping, gse51082_mapping, mile_mapping):
+    """Validates all 7 canonical biomarkers map across Golub (GPL80), GSE51082 (GPL96), and MILE (GPL570)."""
+    for bm in KEY_BIOMARKERS:
+        sym = bm["gene_symbol"]
+        assert (golub_mapping["gene_symbol"] == sym).any(), f"{sym} missing in Golub"
+        assert (gse51082_mapping["gene_symbol"] == sym).any(), f"{sym} missing in GSE51082"
+        assert (mile_mapping["gene_symbol"] == sym).any(), f"{sym} missing in MILE"
+
+
+def test_shared_gene_3way_overlap_and_vocab(golub_mapping, gse51082_mapping, mile_mapping):
+    """Verifies 3-way shared HUGO gene intersection and persisted shared_genes_3way.json."""
+    shared_3 = get_shared_gene_symbols(golub_mapping, gse51082_mapping, mile_mapping)
+    assert len(shared_3) >= 5400, f"Expected >= 5400 3-way shared genes, got {len(shared_3)}"
+    vocab_path = ANNOTATIONS_DIR / "shared_genes_3way.json"
+    if vocab_path.exists():
+        loaded = load_shared_gene_vocabulary(vocab_path)
+        assert loaded == shared_3
 
 
 # ==============================================================================
@@ -292,6 +338,40 @@ def test_collapse_dataset_preserves_metadata():
     assert list(c_train["subtype"]) == ["ALL", "AML"]
 
 
+def test_probe_collapser_sklearn_clone_and_target_genes():
+    """Verifies sklearn.base.clone compatibility, target_genes ordering, and get_feature_names_out."""
+    mapping = pd.DataFrame(
+        {
+            "probe_id": ["p1", "p2", "p3", "p4"],
+            "gene_symbol": ["GENE_B", "GENE_A", "GENE_A", "GENE_C"],
+            "is_mapped": [True, True, True, True],
+            "is_multi_mapped": [False, False, False, False],
+        }
+    )
+    X = pd.DataFrame(
+        {
+            "p1": [1.0, 2.0, 3.0],
+            "p2": [10.0, 20.0, 30.0],
+            "p3": [5.0, 5.1, 5.2],
+            "p4": [7.0, 8.0, 9.0],
+        }
+    )
+
+    est = ProbeCollapser(mapping_df=mapping, strategy="max_variance", target_genes=["GENE_B", "GENE_A"])
+    cloned = clone(est)
+    assert cloned is not est
+    assert cloned.target_genes == ["GENE_B", "GENE_A"]
+
+    cloned.fit(X)
+    out = cloned.transform(X)
+    assert list(out.columns) == ["GENE_B", "GENE_A"]
+    assert list(cloned.get_feature_names_out()) == ["GENE_B", "GENE_A"]
+
+    bad_est = ProbeCollapser(mapping_df=mapping, target_genes=["GENE_B", "NON_EXISTENT"])
+    with pytest.raises(ValueError, match="Missing 1 requested target_genes"):
+        bad_est.fit(X)
+
+
 # ==============================================================================
 # 4. End-to-End Harmonization Invariants
 # ==============================================================================
@@ -387,12 +467,25 @@ def test_load_dataset_api():
     gse_genes = load_dataset("gse51082", level="genes")
     assert gse_genes.shape[0] == 66
 
-    # Harmonized level (5428 shared genes + 2 metadata columns: label, subtype)
+    # Harmonized level (shared genes + 2 metadata columns: label, subtype)
     g_harm = load_dataset("golub", level="harmonized")
     gse_harm = load_dataset("gse51082", level="harmonized")
     assert list(g_harm.columns) == list(gse_harm.columns)
-    assert g_harm.shape == (72, 5430)
-    assert gse_harm.shape == (66, 5430)
+    assert g_harm.shape[0] == 72
+    assert gse_harm.shape[0] == 66
+    assert g_harm.shape[1] >= 5400
+
+    # MILE dataset API
+    if (PROBE_DATA_DIR / "mile_all_aml.parquet").exists():
+        m_probes = load_dataset("mile", level="probes")
+        assert m_probes.shape[0] == 1292
+        m_meta = load_dataset("mile", level="probes", split="metadata")
+        assert m_meta.shape[0] == 2096
+        m_genes = load_dataset("mile", level="genes")
+        assert m_genes.shape[0] == 1292
+        m_harm = load_dataset("mile", level="harmonized")
+        assert m_harm.shape[0] == 1292
+        assert list(m_harm.columns) == list(g_harm.columns)
 
     # Invalid arguments raise ValueError
     with pytest.raises(ValueError, match="Unknown cohort"):

@@ -75,7 +75,9 @@ def gse51082_datasets() -> Dict[str, pd.DataFrame]:
 @pytest.fixture(scope="module")
 def mile_dataset() -> pd.DataFrame:
     """Loads processed MILE Parquet file if present on disk."""
-    mile_path = _resolve_probe_path("mile_full.parquet")
+    mile_path = _resolve_probe_path("mile_all_aml.parquet")
+    if not mile_path.exists():
+        mile_path = _resolve_probe_path("mile_full.parquet")
     if not mile_path.exists():
         pytest.skip("MILE processed artifact missing. Run make_dataset first.")
 
@@ -185,6 +187,27 @@ def test_validate_processed_matrix_invariants():
     high_df.loc[0, "gene_1"] = EXPRESSION_CLIP_MAX + 1.0
     with pytest.raises(AssertionError, match="Values above maximum clipping threshold"):
         processor.validate_processed_matrix(high_df)
+
+    # DQN3 scale_mode validation
+    dqn_df = pd.DataFrame(
+        {
+            "gene_1": [0.05, 0.95],
+            "gene_2": [0.25, 0.75],
+            "label": [0, 1],
+            "subtype": ["ALL", "AML"],
+        }
+    )
+    processor.validate_processed_matrix(dqn_df, scale_mode="dqn")
+
+    dqn_bad = dqn_df.copy()
+    dqn_bad.loc[0, "gene_1"] = 1.5
+    with pytest.raises(AssertionError, match="maximum expected DQN3 expression"):
+        processor.validate_processed_matrix(dqn_bad, scale_mode="dqn")
+
+    dqn_neg = dqn_df.copy()
+    dqn_neg.loc[0, "gene_1"] = -0.1
+    with pytest.raises(AssertionError, match="minimum expected DQN3 expression"):
+        processor.validate_processed_matrix(dqn_neg, scale_mode="dqn")
 
 
 # ==============================================================================
@@ -401,31 +424,38 @@ def test_gse51082_sanitization_and_rma_bounds(gse51082_datasets):
 
 
 # ==============================================================================
-# 5. MILE Study (GSE13159) Invariant Tests (Bonus Cohort)
+# 5. MILE Study (GSE13159) Invariant Tests (Bonus B4 Cohort)
 # ==============================================================================
 def test_mile_contract_and_sanitization(mile_dataset):
-    """Verifies data hygiene and binary target alignment for the MILE cohort."""
+    """Verifies exact cohort counts (750 ALL, 542 AML), metadata, and DQN3 bounds for MILE."""
     df = mile_dataset
 
+    # Verify exact acute sample count and class distribution
+    assert len(df) == 1292, f"Expected 1,292 acute MILE samples, got {len(df)}."
+    counts = df["subtype"].value_counts().to_dict()
+    assert counts.get("ALL") == 750, f"Expected 750 ALL samples, got {counts.get('ALL')}."
+    assert counts.get("AML") == 542, f"Expected 542 AML samples, got {counts.get('AML')}."
+
     # Verify metadata columns
-    assert "label" in df.columns, "MILE dataset missing 'label' column."
-    assert "subtype" in df.columns, "MILE dataset missing 'subtype' column."
+    for col in ("label", "subtype", "tissue", "disease", "stage"):
+        assert col in df.columns, f"MILE dataset missing '{col}' column."
     assert not df["label"].isna().any(), "MILE dataset contains unassigned labels."
 
     # Verify binary target classes
     unique_labels = set(df["label"].unique())
-    assert unique_labels.issubset({0, 1}), f"Non-binary labels detected in MILE: {unique_labels}"
+    assert unique_labels == {0, 1}, f"Unexpected labels in MILE: {unique_labels}"
     assert np.issubdtype(df["label"].dtype, np.integer), "'label' must be integer type in MILE."
 
-    # Verify expression value bounds and hygiene
-    feature_cols = [c for c in df.columns if c not in ["label", "subtype"]]
-    assert len(feature_cols) >= 5000, f"Probe count unexpectedly low in MILE: {len(feature_cols)}"
+    # Verify expression value bounds (DQN3 beta-quantile normalized in [0, 1]) and hygiene
+    meta_cols = {"label", "subtype", "tissue", "disease", "stage", "patient_id", "sample_id", "title"}
+    feature_cols = [c for c in df.columns if c not in meta_cols]
+    assert len(feature_cols) >= 54000, f"Probe count unexpectedly low in MILE: {len(feature_cols)}"
 
-    X = df[feature_cols].values
+    X = df[feature_cols].to_numpy(dtype=float)
     assert not np.isnan(X).any(), "MILE expression matrix contains NaNs."
     assert not np.isinf(X).any(), "MILE expression matrix contains Infs."
-    assert X.min() >= EXPRESSION_CLIP_MIN, f"MILE intensities below {EXPRESSION_CLIP_MIN}."
-    assert X.max() <= EXPRESSION_CLIP_MAX, f"MILE intensities above {EXPRESSION_CLIP_MAX}."
+    assert X.min() >= -1e-6, f"MILE DQN3 values below 0.0: {X.min()}."
+    assert X.max() <= 1.0 + 1e-6, f"MILE DQN3 values above 1.0: {X.max()}."
 
 
 def test_mile_unique_samples(mile_dataset):

@@ -18,7 +18,7 @@ import pandas as pd
 import pytest
 import seaborn as sns
 
-from src.config import FIGURES_DIR
+from src.config import FIGURES_DIR, TABLES_DIR
 from src.visualization.style import apply_style, save_figure, STYLE_PRESETS
 from src.visualization.distributions import plot_expression_distributions
 from src.visualization.dimensionality import plot_dimensionality_reduction
@@ -31,6 +31,7 @@ from src.visualization.diagnostics import (
     render_tissue_confounding,
     render_multiclass_landscape,
 )
+from src.visualization.mile_eda import compute_mile_eda_summary, plot_mile_eda
 
 
 @pytest.fixture
@@ -223,3 +224,60 @@ def test_eda_figures_exist_and_non_empty():
         fig_path = FIGURES_DIR / fig_name
         assert fig_path.exists(), f"Expected figure '{fig_name}' not found in {FIGURES_DIR}"
         assert fig_path.stat().st_size > 1024, f"Figure '{fig_name}' is unexpectedly small or empty"
+
+
+def test_plot_mile_eda_and_summary_synthetic():
+    """Verifies MILE EDA figure rendering and summary JSON computation on synthetic data."""
+    rng = np.random.RandomState(42)
+    genes = ["CST3", "CD33", "CD19", "MPO", "FAH", "MME", "LYZ"] + [f"G_{i}" for i in range(43)]
+
+    def _mk(n, scale_dqn=False, scale_lin=False):
+        n_all = n // 2
+        n_aml = n - n_all
+        x0 = rng.normal(0.3, 0.1, (n_all, len(genes)))
+        x1 = rng.normal(0.7, 0.1, (n_aml, len(genes)))
+        mat = np.vstack([x0, x1])
+        if scale_dqn:
+            mat = np.clip(mat, 0.01, 0.99)
+        elif scale_lin:
+            mat = np.exp2(np.clip(mat * 10.0, 4.5, 13.5))
+        df = pd.DataFrame(mat, columns=genes)
+        df["label"] = [0] * n_all + [1] * n_aml
+        df["subtype"] = ["ALL"] * n_all + ["AML"] * n_aml
+        return df
+
+    df_golub = _mk(12, scale_lin=True)
+    df_gse = _mk(12)
+    df_mile = _mk(20, scale_dqn=True)
+    df_meta = pd.DataFrame(
+        {
+            "label": [0] * 10 + [1] * 10 + [-1] * 6,
+            "subtype": ["ALL"] * 10 + ["AML"] * 10 + ["CLL"] * 6,
+            "tissue": ["Bone marrow"] * 8 + ["Peripheral blood"] * 2 + ["Bone marrow"] * 8 + ["Peripheral blood"] * 2 + ["Peripheral blood"] * 6,
+            "disease": ["T-ALL"] * 10 + ["AML"] * 10 + ["CLL"] * 6,
+            "stage": ["Stage 1"] * 26,
+        }
+    )
+
+    summary = compute_mile_eda_summary(df_mile, df_meta, df_golub, df_gse, df_mile)
+    assert summary["total_samples"] == 26
+    assert summary["distribution_dqn3"]["n_nan"] == 0
+    assert "CST3" in summary["canonical_biomarkers_mile"]
+    assert "golub_vs_mile" in summary["cross_platform_concordance"]
+
+    fig = plot_mile_eda(df_mile, df_meta, df_golub, df_gse, df_mile, sample_size=200)
+    assert isinstance(fig, plt.Figure)
+    assert len(fig.axes) == 4
+    plt.close(fig)
+
+
+def test_mile_eda_outputs_exist():
+    """Asserts that Figure 6 (MILE EDA) and mile_eda_summary.json exist and are non-empty."""
+    for name in ("fig6_mile_eda_and_3cohort_alignment.png", "fig6_mile_eda_and_3cohort_alignment.pdf"):
+        p = FIGURES_DIR / name
+        assert p.exists(), f"Expected figure '{name}' not found in {FIGURES_DIR}"
+        assert p.stat().st_size > 1024
+
+    summary_p = TABLES_DIR / "mile_eda_summary.json"
+    assert summary_p.exists(), f"Expected summary JSON not found at {summary_p}"
+    assert summary_p.stat().st_size > 100
