@@ -425,22 +425,24 @@ def test_harmonize_gse51082_live(golub_mapping, gse51082_mapping):
     assert (HARMONIZED_DATA_DIR / "gse51082_harmonized_genes.parquet").exists()
 
 
-def test_generate_harmonization_report_creates_tables(golub_mapping, gse51082_mapping):
-    """Verifies that harmonization and biomarker summary tables are created for Golub and GSE51082."""
+def test_generate_harmonization_report_creates_tables(golub_mapping, gse51082_mapping, mile_mapping, tmp_path):
+    """Verifies that harmonization and biomarker summary tables are created for all 3 cohorts."""
     tables = generate_harmonization_report(
         golub_mapping=golub_mapping,
         secondary_mapping=gse51082_mapping,
         secondary_name="Agarwal et al. (GSE51082)",
-        out_dir=TABLES_DIR,
+        mile_mapping=mile_mapping,
+        out_dir=tmp_path,
     )
 
     assert "summary" in tables
     assert "biomarkers" in tables
-    assert (TABLES_DIR / "gene_harmonization_summary.csv").exists()
-    assert (TABLES_DIR / "gene_harmonization_summary.md").exists()
-    assert (TABLES_DIR / "biomarker_probe_mapping.csv").exists()
-    assert (TABLES_DIR / "biomarker_probe_mapping.md").exists()
+    assert (tmp_path / "gene_harmonization_summary.csv").exists()
+    assert (tmp_path / "gene_harmonization_summary.md").exists()
+    assert (tmp_path / "biomarker_probe_mapping.csv").exists()
+    assert (tmp_path / "biomarker_probe_mapping.md").exists()
     assert "Agarwal et al. (GSE51082)" in tables["summary"].columns
+    assert "MILE (GSE13159)" in tables["summary"].columns
 
 
 def test_load_dataset_api():
