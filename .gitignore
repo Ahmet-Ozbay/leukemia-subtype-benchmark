@@ -297,6 +297,7 @@ PROJECT_REQUIREMENTS.md
 .agents/
 CONTEXT.md
 ai_review_*.md
+docs/experiment_progress.md
 
 # ==============================================================================
 # Academic Paper Manuscripts (Overleaf / Local Drafts)
