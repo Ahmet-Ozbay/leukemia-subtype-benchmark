@@ -28,6 +28,7 @@ MILE_RAW_DIR = RAW_DATA_DIR / "mile_study"
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 FIGURES_DIR = OUTPUTS_DIR / "figures"
 TABLES_DIR = OUTPUTS_DIR / "tables"
+EXPERIMENTS_DIR = OUTPUTS_DIR / "experiments"
 
 # Ensure runtime directories exist
 for path in [
@@ -43,6 +44,7 @@ for path in [
     HARMONIZED_DATA_DIR,
     FIGURES_DIR,
     TABLES_DIR,
+    EXPERIMENTS_DIR,
 ]:
     path.mkdir(parents=True, exist_ok=True)
 
@@ -86,3 +88,9 @@ INVERSE_LABEL_MAP = {v: k for k, v in LABEL_MAP.items()}
 
 EXPRESSION_CLIP_MIN = 20.0
 EXPRESSION_CLIP_MAX = 16000.0
+
+# ==============================================================================
+# Feature Selection Ablation Grid (Naser 2026 & Golub 1999)
+# ==============================================================================
+K_GRID = [3, 6, 15, 50, 100, 500, 5428]
+K_GRID_SUBSET = [3, 6, 15, 50, 100, 500]
