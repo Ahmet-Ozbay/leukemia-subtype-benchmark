@@ -140,11 +140,14 @@ def suggest_hyperparams(trial: optuna.Trial, model_name: str) -> Dict[str, Any]:
     raise ValueError(f"Unknown model_name '{model_name}'. Expected 'logreg', 'svm', or 'rf'.")
 
 
-def get_compact_grid(model_name: str) -> List[Dict[str, Any]]:
+def get_compact_grid(model_name: str, compact_mode: str = "full") -> List[Dict[str, Any]]:
     """
     Returns compact, well-regularized inner-CV hyperparameter grid for leak-free
     tuning of Monte Carlo random feature subsets.
     """
+    if compact_mode not in ("full", "streamlined"):
+        raise ValueError(f"Unknown compact_mode '{compact_mode}'. Expected 'full' or 'streamlined'.")
+
     if model_name == "logreg":
         return [
             {"C": c, "l1_ratio": l1}
@@ -158,6 +161,17 @@ def get_compact_grid(model_name: str) -> List[Dict[str, Any]]:
         return grid
 
     if model_name == "rf":
+        if compact_mode == "streamlined":
+            return [
+                {
+                    "n_estimators": 100,
+                    "max_depth": md,
+                    "min_samples_leaf": 2,
+                    "max_features": mf,
+                }
+                for md in (None, 8)
+                for mf in ("sqrt", 0.5)
+            ]
         return [
             {
                 "n_estimators": 200,
@@ -178,17 +192,40 @@ def build_classifier(
     params: Dict[str, Any],
     seed: int = 42,
     class_weight: Optional[str] = "balanced",
+    fast_solver: bool = False,
 ):
     """Constructs an untrained scikit-learn classifier from hyperparameters."""
     if model_name == "logreg":
+        c_val = float(params.get("C", 1.0))
+        l1_ratio = float(params.get("l1_ratio", 0.5))
+        if l1_ratio <= 1e-6:
+            return LogisticRegression(
+                penalty="l2",
+                solver="lbfgs",
+                C=c_val,
+                class_weight=class_weight,
+                max_iter=2000,
+                tol=1e-3,
+                random_state=int(seed),
+            )
+        if l1_ratio >= 1.0 - 1e-6:
+            return LogisticRegression(
+                penalty="l1",
+                solver="liblinear",
+                C=c_val,
+                class_weight=class_weight,
+                max_iter=2000,
+                tol=1e-3,
+                random_state=int(seed),
+            )
         return LogisticRegression(
             penalty="elasticnet",
             solver="saga",
-            C=float(params.get("C", 1.0)),
-            l1_ratio=float(params.get("l1_ratio", 0.5)),
+            C=c_val,
+            l1_ratio=l1_ratio,
             class_weight=class_weight,
-            max_iter=5000,
-            tol=1e-3,
+            max_iter=2000 if fast_solver else 5000,
+            tol=2e-3 if fast_solver else 1e-3,
             random_state=int(seed),
         )
 

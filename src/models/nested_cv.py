@@ -84,6 +84,7 @@ def build_full_pipeline(
     class_weight: Optional[str] = "balanced",
     use_smote: bool = False,
     smote_k_neighbors: int = 5,
+    fast_solver: bool = False,
 ) -> Union[Pipeline, ImbPipeline]:
     """
     Constructs a genuine, zero-leakage scikit-learn / imblearn Pipeline:
@@ -119,6 +120,7 @@ def build_full_pipeline(
         params=params,
         seed=seed,
         class_weight=None if use_smote else class_weight,
+        fast_solver=fast_solver,
     )
 
     if use_smote:
@@ -182,83 +184,106 @@ def _precompute_inner_folds(
     """
     Precomputes zero-leakage inner-fold preprocessing (collapsing, log2, scaling,
     and optional selector ranking) strictly inside each inner training fold.
-    Optionally caches deterministic per-fold arrays/rankings to disk.
+    Uses a shared selector-agnostic preprocessed cache plus lightweight per-selector rankings.
     """
-    cache_path: Optional[Path] = None
+    prep_cache_path: Optional[Path] = None
+    rank_cache_path: Optional[Path] = None
     if cache_dir is not None:
         cache_dir.mkdir(parents=True, exist_ok=True)
         genes_tag = len(target_genes) if target_genes is not None else "raw"
         map_tag = "mapped" if mapping_df is not None else "nomap"
-        key = (
-            f"{cache_prefix}_fold{fold_id}_{selector_name}_{map_tag}_{collapse_strategy}"
+        base_key = (
+            f"{cache_prefix}_fold{fold_id}_{map_tag}_{collapse_strategy}"
             f"_scale{int(use_scaling)}_lin{int(is_linear)}_genes{genes_tag}"
             f"_n{X_outer_train.shape[0]}x{X_outer_train.shape[1]}_in{n_inner_splits}_seed{inner_cv_seed}"
-            f"_rk{int(compute_rankings)}.joblib"
         )
-        cache_path = cache_dir / key
-        if not force_cache and cache_path.exists():
-            try:
-                return joblib.load(cache_path)
-            except Exception:
-                pass
+        prep_cache_path = cache_dir / f"prep_{base_key}.joblib"
+        rank_cache_path = cache_dir / f"rank_{base_key}_{selector_name}.joblib"
 
-    skf = StratifiedKFold(n_splits=n_inner_splits, shuffle=True, random_state=int(inner_cv_seed))
-    folds: List[Dict[str, Any]] = []
-
-    for in_idx, (tr_idx, val_idx) in enumerate(skf.split(X_outer_train, y_outer_train)):
-        X_in_tr = X_outer_train.iloc[tr_idx]
-        X_in_val = X_outer_train.iloc[val_idx]
-        y_in_tr = y_outer_train[tr_idx]
-        y_in_val = y_outer_train[val_idx]
-
-        pre_steps: List[Tuple[str, Any]] = []
-        if mapping_df is not None:
-            pre_steps.append(
-                (
-                    "collapse",
-                    ProbeCollapser(
-                        mapping_df=mapping_df,
-                        strategy=collapse_strategy,
-                        target_genes=target_genes,
-                    ),
-                )
-            )
-        pre_steps.append(("log2", Log2Transform(apply=is_linear)))
-        pre_steps.append(("scaler", OptionalStandardScaler(enabled=use_scaling)))
-        pre_pipe = Pipeline(pre_steps)
-
-        X_tr_df = pre_pipe.fit_transform(X_in_tr, y_in_tr)
-        X_val_df = pre_pipe.transform(X_in_val)
-
-        X_tr_arr = X_tr_df.to_numpy(dtype=float) if isinstance(X_tr_df, pd.DataFrame) else np.asarray(X_tr_df, dtype=float)
-        X_val_arr = X_val_df.to_numpy(dtype=float) if isinstance(X_val_df, pd.DataFrame) else np.asarray(X_val_df, dtype=float)
-
-        order = (
-            _rank_features(X_tr_arr, y_in_tr, selector_name=selector_name, seed=inner_cv_seed)
-            if compute_rankings
-            else None
-        )
-        folds.append(
-            {
-                "in_fold": in_idx,
-                "X_tr": X_tr_arr,
-                "y_tr": y_in_tr,
-                "X_val": X_val_arr,
-                "y_val": y_in_val,
-                "order": order,
-            }
-        )
-
-    if cache_path is not None:
-        tmp_path = cache_path.with_suffix(f".tmp.{os.getpid()}.joblib")
+    folds: Optional[List[Dict[str, Any]]] = None
+    if prep_cache_path is not None and not force_cache and prep_cache_path.exists():
         try:
-            joblib.dump(folds, tmp_path, compress=0)
-            os.replace(tmp_path, cache_path)
-        finally:
-            if tmp_path.exists():
-                tmp_path.unlink(missing_ok=True)
+            folds = joblib.load(prep_cache_path)
+        except Exception:
+            folds = None
 
-    return folds
+    if folds is None:
+        skf = StratifiedKFold(n_splits=n_inner_splits, shuffle=True, random_state=int(inner_cv_seed))
+        folds = []
+
+        for in_idx, (tr_idx, val_idx) in enumerate(skf.split(X_outer_train, y_outer_train)):
+            X_in_tr = X_outer_train.iloc[tr_idx]
+            X_in_val = X_outer_train.iloc[val_idx]
+            y_in_tr = y_outer_train[tr_idx]
+            y_in_val = y_outer_train[val_idx]
+
+            pre_steps: List[Tuple[str, Any]] = []
+            if mapping_df is not None:
+                pre_steps.append(
+                    (
+                        "collapse",
+                        ProbeCollapser(
+                            mapping_df=mapping_df,
+                            strategy=collapse_strategy,
+                            target_genes=target_genes,
+                        ),
+                    )
+                )
+            pre_steps.append(("log2", Log2Transform(apply=is_linear)))
+            pre_steps.append(("scaler", OptionalStandardScaler(enabled=use_scaling)))
+            pre_pipe = Pipeline(pre_steps)
+
+            X_tr_df = pre_pipe.fit_transform(X_in_tr, y_in_tr)
+            X_val_df = pre_pipe.transform(X_in_val)
+
+            X_tr_arr = X_tr_df.to_numpy(dtype=float) if isinstance(X_tr_df, pd.DataFrame) else np.asarray(X_tr_df, dtype=float)
+            X_val_arr = X_val_df.to_numpy(dtype=float) if isinstance(X_val_df, pd.DataFrame) else np.asarray(X_val_df, dtype=float)
+
+            folds.append(
+                {
+                    "in_fold": in_idx,
+                    "X_tr": X_tr_arr,
+                    "y_tr": y_in_tr,
+                    "X_val": X_val_arr,
+                    "y_val": y_in_val,
+                    "order": None,
+                }
+            )
+
+        if prep_cache_path is not None:
+            tmp_path = prep_cache_path.with_suffix(f".tmp.{os.getpid()}.joblib")
+            try:
+                joblib.dump(folds, tmp_path, compress=0)
+                os.replace(tmp_path, prep_cache_path)
+            finally:
+                if tmp_path.exists():
+                    tmp_path.unlink(missing_ok=True)
+
+    if not compute_rankings:
+        return [dict(inf, order=None) for inf in folds]
+
+    orders: Optional[List[np.ndarray]] = None
+    if rank_cache_path is not None and not force_cache and rank_cache_path.exists():
+        try:
+            orders = joblib.load(rank_cache_path)
+        except Exception:
+            orders = None
+
+    if orders is None:
+        orders = [
+            _rank_features(inf["X_tr"], inf["y_tr"], selector_name=selector_name, seed=inner_cv_seed)
+            for inf in folds
+        ]
+        if rank_cache_path is not None:
+            tmp_rk = rank_cache_path.with_suffix(f".tmp.{os.getpid()}.joblib")
+            try:
+                joblib.dump(orders, tmp_rk, compress=0)
+                os.replace(tmp_rk, rank_cache_path)
+            finally:
+                if tmp_rk.exists():
+                    tmp_rk.unlink(missing_ok=True)
+
+    return [dict(inf, order=ord_arr) for inf, ord_arr in zip(folds, orders)]
 
 
 def _evaluate_inner_folds(
@@ -270,6 +295,7 @@ def _evaluate_inner_folds(
     class_weight: Optional[str],
     use_smote: bool,
     custom_order: Optional[np.ndarray] = None,
+    fast_solver: bool = False,
 ) -> Tuple[float, float, float]:
     """
     Evaluates candidate (params, k) across precomputed inner folds.
@@ -297,6 +323,7 @@ def _evaluate_inner_folds(
             params=params,
             seed=seed,
             class_weight=None if use_smote else class_weight,
+            fast_solver=fast_solver,
         )
         clf.fit(X_tr_k, y_tr)
         probs = clf.predict_proba(X_val_k)[:, 1]
@@ -320,6 +347,7 @@ def _tune_with_optuna(
     class_weight: Optional[str],
     use_smote: bool,
     k_candidates: Sequence[int] = K_GRID,
+    fast_solver: bool = False,
 ) -> Tuple[Dict[str, Any], int, List[Dict[str, Any]]]:
     """Runs deterministic Optuna TPE search over inner folds."""
     p_dim = inner_folds[0]["X_tr"].shape[1]
@@ -347,6 +375,7 @@ def _tune_with_optuna(
             seed=sampler_seed,
             class_weight=class_weight,
             use_smote=use_smote,
+            fast_solver=fast_solver,
         )
         trial.set_user_attr("mean_roc_auc", mean_auc)
         trial.set_user_attr("mean_log_loss", mean_ll)
@@ -395,6 +424,9 @@ def _run_single_outer_fold(
     cache_dir: Optional[Path] = None,
     cache_prefix: str = "cohort",
     force_cache: bool = False,
+    compact_mode: str = "full",
+    rf_outer_n_estimators: Optional[int] = None,
+    fast_solver: bool = False,
 ) -> Dict[str, Any]:
     """Executes one outer CV fold end-to-end with zero test-fold leakage."""
     with threadpool_limits(limits=1):
@@ -442,6 +474,7 @@ def _run_single_outer_fold(
                 class_weight=class_weight,
                 use_smote=use_smote,
                 k_candidates=k_cands,
+                fast_solver=fast_solver,
             )
 
             pipe = build_full_pipeline(
@@ -458,6 +491,7 @@ def _run_single_outer_fold(
                 class_weight=class_weight,
                 use_smote=use_smote,
                 smote_k_neighbors=smote_k,
+                fast_solver=fast_solver,
             )
 
             t0 = time.perf_counter()
@@ -532,7 +566,7 @@ def _run_single_outer_fold(
         X_te_arr = X_te_df.to_numpy(dtype=float) if isinstance(X_te_df, pd.DataFrame) else np.asarray(X_te_df, dtype=float)
         p_dim = X_tr_arr.shape[1]
 
-        compact_grid = get_compact_grid(model_name)
+        compact_grid = get_compact_grid(model_name, compact_mode=compact_mode)
         k_choices = [kv for kv in K_GRID_SUBSET if kv <= p_dim] if k_spec == "auto" else [int(k_spec)]
 
         draw_metrics: List[Dict[str, Any]] = []
@@ -555,12 +589,16 @@ def _run_single_outer_fold(
                         class_weight=class_weight,
                         use_smote=use_smote,
                         custom_order=perm,
+                        fast_solver=fast_solver,
                     )
                     if obj > best_obj:
                         best_obj = obj
                         best_cfg = (cand_params, int(cand_k))
 
-            b_params, b_k = best_cfg
+            b_params = dict(best_cfg[0])
+            b_k = int(best_cfg[1])
+            if model_name == "rf" and rf_outer_n_estimators is not None:
+                b_params["n_estimators"] = int(rf_outer_n_estimators)
             k_eff = min(b_k, p_dim)
             sel_idx = np.sort(perm[:k_eff])
 
@@ -574,6 +612,7 @@ def _run_single_outer_fold(
                 params=b_params,
                 seed=draw_seed,
                 class_weight=None if use_smote else class_weight,
+                fast_solver=fast_solver,
             )
             clf.fit(X_tr_k, y_tr_fit)
             fit_time = time.perf_counter() - t0
@@ -644,6 +683,9 @@ def run_nested_cv_experiment(
     experiment_tag: Optional[str] = None,
     checkpoint_dir: Optional[Path] = None,
     force: bool = False,
+    compact_mode: str = "full",
+    rf_outer_n_estimators: Optional[int] = None,
+    fast_solver: bool = False,
 ) -> Dict[str, Any]:
     """
     Runs full repeated nested CV experiment with automatic disk checkpointing.
@@ -689,6 +731,9 @@ def run_nested_cv_experiment(
                 cache_dir=inner_cache_dir,
                 cache_prefix=cohort,
                 force_cache=force,
+                compact_mode=compact_mode,
+                rf_outer_n_estimators=rf_outer_n_estimators,
+                fast_solver=fast_solver,
             )
             for sp in outer_splits
         ]
@@ -715,6 +760,9 @@ def run_nested_cv_experiment(
                 cache_dir=inner_cache_dir,
                 cache_prefix=cohort,
                 force_cache=force,
+                compact_mode=compact_mode,
+                rf_outer_n_estimators=rf_outer_n_estimators,
+                fast_solver=fast_solver,
             )
             for sp in outer_splits
         )

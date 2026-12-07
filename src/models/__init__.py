@@ -12,8 +12,20 @@ from src.models.classifiers import (
 )
 from src.models.interpretability import (
     compute_biomarker_recovery,
+    compute_cross_cohort_biomarker_stability,
     compute_jaccard_stability,
     compute_outer_fold_interpretability,
+)
+from src.models.transfer import (
+    COHORT_SPECS,
+    DIRECTED_PAIRS,
+    TRANSFER_K_GRID,
+    TRANSFER_SCALERS,
+    bootstrap_binary_metrics,
+    evaluate_zero_shot_target,
+    fit_source_transfer_model,
+    paired_scaler_bootstrap_test,
+    prepare_cohort_genes,
 )
 from src.models.metrics import (
     PRIMARY_METRICS,
@@ -69,4 +81,14 @@ __all__ = [
     "compute_jaccard_stability",
     "compute_biomarker_recovery",
     "compute_outer_fold_interpretability",
+    "compute_cross_cohort_biomarker_stability",
+    "COHORT_SPECS",
+    "DIRECTED_PAIRS",
+    "TRANSFER_K_GRID",
+    "TRANSFER_SCALERS",
+    "prepare_cohort_genes",
+    "bootstrap_binary_metrics",
+    "paired_scaler_bootstrap_test",
+    "fit_source_transfer_model",
+    "evaluate_zero_shot_target",
 ]

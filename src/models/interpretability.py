@@ -10,9 +10,11 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 import pandas as pd
+import scipy.stats as stats
 import shap
 from sklearn.cluster import KMeans
 from sklearn.inspection import permutation_importance
+from sklearn.model_selection import StratifiedShuffleSplit
 from sklearn.pipeline import Pipeline
 
 from src.features.collapser import ProbeCollapser
@@ -111,6 +113,7 @@ def compute_outer_fold_interpretability(
     is_linear: bool = True,
     n_perm_repeats: int = 20,
     max_shap_k: int = 500,
+    max_shap_samples: int = 60,
 ) -> Dict[str, Any]:
     """
     Computes SHAP values, Permutation Feature Importance, Jaccard stability,
@@ -193,18 +196,19 @@ def compute_outer_fold_interpretability(
         )
         clf.fit(X_tr_np, y_tr)
 
-        # 1. Permutation Feature Importance on outer test fold
-        perm_res = permutation_importance(
-            clf,
-            X_te_np,
-            y_te,
-            scoring="roc_auc",
-            n_repeats=n_perm_repeats,
-            random_state=seed,
-            n_jobs=1,
-        )
-        for g, imp in zip(sel_names, perm_res.importances_mean):
-            perm_scores.setdefault(g, []).append(float(imp))
+        # 1. Permutation Feature Importance on outer test fold (skip k > max_shap_k, e.g. unpruned k=5428)
+        if k_sel <= max_shap_k:
+            perm_res = permutation_importance(
+                clf,
+                X_te_np,
+                y_te,
+                scoring="roc_auc",
+                n_repeats=n_perm_repeats,
+                random_state=seed,
+                n_jobs=1,
+            )
+            for g, imp in zip(sel_names, perm_res.importances_mean):
+                perm_scores.setdefault(g, []).append(float(imp))
 
         # 2. SHAP values on outer test fold (skip slow KernelExplainer if k > max_shap_k)
         if k_sel <= max_shap_k:
@@ -220,10 +224,21 @@ def compute_outer_fold_interpretability(
                     bg = KMeans(n_clusters=n_bg, n_init=5, random_state=seed).fit(X_tr_np).cluster_centers_
                 else:
                     bg = X_tr_np
+                if len(X_te_np) > max_shap_samples:
+                    if np.bincount(y_te).min() >= 2:
+                        sss = StratifiedShuffleSplit(n_splits=1, test_size=max_shap_samples, random_state=seed)
+                        _, sub_idx = next(sss.split(X_te_np, y_te))
+                        X_te_shap = X_te_np[sub_idx]
+                    else:
+                        rng_s = np.random.RandomState(seed)
+                        sub_idx = rng_s.choice(len(X_te_np), size=max_shap_samples, replace=False)
+                        X_te_shap = X_te_np[sub_idx]
+                else:
+                    X_te_shap = X_te_np
                 explainer = shap.KernelExplainer(lambda x: clf.predict_proba(x)[:, 1], bg)
                 sv = _extract_positive_shap(
-                    explainer.shap_values(X_te_np, nsamples=min(100, 2 * len(sel_names) + 20), silent=True),
-                    len(X_te_np),
+                    explainer.shap_values(X_te_shap, nsamples=min(100, 2 * len(sel_names) + 20), silent=True),
+                    len(X_te_shap),
                     len(sel_names),
                 )
             else:
@@ -271,4 +286,68 @@ def compute_outer_fold_interpretability(
         "jaccard_stability": stability,
         "biomarker_recovery": biomarker_rec,
         "top_genes": ranked_genes[:50],
+    }
+
+
+def compute_cross_cohort_biomarker_stability(
+    cohort_interp_map: Dict[str, Dict[str, Any]],
+    top_n: int = 50,
+) -> Dict[str, Any]:
+    """
+    Quantifies pairwise and 3-way cross-cohort gene selection stability
+    (top-N Jaccard index, consensus biomarkers, and Spearman frequency correlation)
+    across cohorts (e.g. golub, gse51082, mile).
+    """
+    cohorts = sorted(cohort_interp_map.keys())
+    top_sets: Dict[str, set] = {}
+    freq_maps: Dict[str, Dict[str, int]] = {}
+
+    for coh in cohorts:
+        rec = cohort_interp_map[coh]
+        top_sets[coh] = {g["gene"] for g in rec.get("top_genes", [])[:top_n]}
+        freq_maps[coh] = dict(rec.get("jaccard_stability", {}).get("gene_frequencies", {}))
+
+    pairwise: Dict[str, Dict[str, Any]] = {}
+    for i in range(len(cohorts)):
+        for j in range(i + 1, len(cohorts)):
+            ca, cb = cohorts[i], cohorts[j]
+            sa, sb = top_sets[ca], top_sets[cb]
+            inter = sorted(sa & sb)
+            union = sorted(sa | sb)
+            jaccard = float(len(inter) / len(union)) if union else 1.0
+
+            all_genes = sorted(set(freq_maps[ca].keys()) | set(freq_maps[cb].keys()))
+            if len(all_genes) >= 3:
+                va = np.asarray([freq_maps[ca].get(g, 0) for g in all_genes], dtype=float)
+                vb = np.asarray([freq_maps[cb].get(g, 0) for g in all_genes], dtype=float)
+                if np.std(va) > 0 and np.std(vb) > 0:
+                    rho, p_val = stats.spearmanr(va, vb)
+                else:
+                    rho, p_val = 0.0, 1.0
+            else:
+                rho, p_val = 0.0, 1.0
+
+            canonical_overlap = sorted(g for g in inter if g in CANONICAL_BIOMARKERS)
+            pairwise[f"{ca}_vs_{cb}"] = {
+                "cohort_a": ca,
+                "cohort_b": cb,
+                "top_n": int(top_n),
+                "overlap_count": len(inter),
+                "jaccard_index": jaccard,
+                "spearman_freq_rho": float(rho),
+                "spearman_freq_p": float(p_val),
+                "canonical_overlap_count": len(canonical_overlap),
+                "canonical_overlap_genes": canonical_overlap,
+                "overlap_genes": inter,
+            }
+
+    consensus_all = sorted(set.intersection(*(top_sets[c] for c in cohorts))) if cohorts else []
+    consensus_canonical = sorted(g for g in consensus_all if g in CANONICAL_BIOMARKERS)
+    return {
+        "cohorts": cohorts,
+        "top_n": int(top_n),
+        "pairwise": pairwise,
+        "consensus_genes": consensus_all,
+        "consensus_count": len(consensus_all),
+        "consensus_canonical_biomarkers": consensus_canonical,
     }
