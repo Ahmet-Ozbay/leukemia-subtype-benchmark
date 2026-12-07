@@ -1,0 +1,16 @@
+exp_id,cohort,model,selector,k_spec,jaccard_mean,jaccard_std,mean_biomarkers_per_fold,top_5_genes,bm_CD19_rate,bm_CD33_rate,bm_CST3_rate,bm_FAH_rate,bm_LYZ_rate,bm_MME_rate,bm_MPO_rate
+mile__logreg__anova__k_50,mile,logreg,anova,50,0.9029126749437516,0.03283483398818686,3.0,"MPL, KIT, DNTT, BLK, LDLRAD4",0.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__svm__anova__k_50,mile,svm,anova,50,0.9029126749437516,0.03283483398818686,3.0,"MPL, KIT, BLK, LDLRAD4, AEBP1",0.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__rf__anova__k_50,mile,rf,anova,50,0.9029126749437516,0.03283483398818686,3.0,"RAG1, BLK, CTSA, CFD, KIT",0.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__logreg__mi__k_50,mile,logreg,mi,50,0.8094634363439509,0.03859721303227548,4.0,"DNTT, KIT, BLK, MPL, LTBR",1.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__svm__mi__k_50,mile,svm,mi,50,0.8094634363439509,0.03859721303227548,4.0,"KIT, BLK, MPL, TPSAB1, DNTT",1.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__rf__mi__k_50,mile,rf,mi,50,0.8094634363439509,0.03859721303227548,4.0,"RAG1, BLK, CTSA, CFD, KIT",1.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__logreg__random__k_50,mile,logreg,random,50,0.004190243836782865,0.0063572895034777355,0.08,"CLIC1, ABCD1, BPI, RPL7A, NEK2",0.04,0.0,0.0,0.0,0.04,0.0,0.0
+mile__svm__random__k_50,mile,svm,random,50,0.004190243836782865,0.0063572895034777355,0.08,"CLIC1, ABCD1, BPI, RPL7A, NEK2",0.04,0.0,0.0,0.0,0.04,0.0,0.0
+mile__rf__random__k_50,mile,rf,random,50,0.004190243836782865,0.0063572895034777355,0.08,"CLIC1, ABCD1, BPI, RPL7A, NEK2",0.04,0.0,0.0,0.0,0.04,0.0,0.0
+mile__logreg__anova__k_auto,mile,logreg,anova,auto,0.5297531888456113,0.44786895198427257,6.92,"MPL, NMB, KIT, DPEP1, SMPDL3B",1.0,1.0,1.0,1.0,0.96,1.0,0.96
+mile__svm__anova__k_auto,mile,svm,anova,auto,0.5911717406987388,0.4536748750444298,6.84,"APOC2, ADRB2, COL5A1, AZU1, ZNF185",0.96,1.0,1.0,1.0,0.96,0.96,0.96
+mile__rf__anova__k_auto,mile,rf,anova,auto,0.41304155558343214,0.4126243863859848,6.64,"RAG1, CTSA, BLK, CFD, KIT",0.92,1.0,1.0,1.0,0.88,0.96,0.88
+mile__logreg__mi__k_auto,mile,logreg,mi,auto,0.5061736340589214,0.4290851042085729,7.0,"MPL, NMB, KIT, SMPDL3B, TSPAN7",1.0,1.0,1.0,1.0,1.0,1.0,1.0
+mile__svm__mi__k_auto,mile,svm,mi,auto,0.573926568061539,0.4416415163992625,7.0,"DPYSL2, DDOST, EMR1, PIK3CA, ATP6V0C",1.0,1.0,1.0,1.0,1.0,1.0,1.0
+mile__rf__mi__k_auto,mile,rf,mi,auto,0.35374747935866024,0.39096612101922645,6.44,"RAG1, BLK, CFD, CTSA, KIT",1.0,1.0,1.0,1.0,0.8,0.84,0.8

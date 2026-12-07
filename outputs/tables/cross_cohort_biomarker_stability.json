@@ -1,0 +1,960 @@
+[
+  {
+    "model": "logreg",
+    "selector": "anova",
+    "k_spec": "50",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 6,
+        "jaccard_index": 0.06382978723404255,
+        "spearman_freq_rho": -0.6302224072127155,
+        "spearman_freq_p": 5.544676969307949e-23,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CD33"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD33",
+          "IL18",
+          "LYN",
+          "SMARCA4",
+          "TCF3"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 14,
+        "jaccard_index": 0.16279069767441862,
+        "spearman_freq_rho": -0.3214294933735434,
+        "spearman_freq_p": 3.60773603616942e-05,
+        "canonical_overlap_count": 3,
+        "canonical_overlap_genes": [
+          "CD33",
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD33",
+          "CD63",
+          "CD79A",
+          "CFD",
+          "CLU",
+          "CST3",
+          "CTSA",
+          "DNTT",
+          "FAH",
+          "IL18",
+          "POU2AF1",
+          "PYGL",
+          "VPREB1"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 8,
+        "jaccard_index": 0.08695652173913043,
+        "spearman_freq_rho": -0.6043117699672028,
+        "spearman_freq_p": 2.6895512782012814e-14,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CD33"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CACNB3",
+          "CD151",
+          "CD302",
+          "CD33",
+          "CHRFAM7A",
+          "IL18",
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "APLP2",
+      "CD33",
+      "IL18"
+    ],
+    "consensus_count": 3,
+    "consensus_canonical_biomarkers": [
+      "CD33"
+    ]
+  },
+  {
+    "model": "logreg",
+    "selector": "mi",
+    "k_spec": "50",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 2,
+        "jaccard_index": 0.02040816326530612,
+        "spearman_freq_rho": -0.7124927009264129,
+        "spearman_freq_p": 5.528104879384381e-45,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "IL18",
+          "LYN"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 16,
+        "jaccard_index": 0.19047619047619047,
+        "spearman_freq_rho": -0.20482400811745177,
+        "spearman_freq_p": 0.003454583953207293,
+        "canonical_overlap_count": 3,
+        "canonical_overlap_genes": [
+          "CD33",
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD33",
+          "CD63",
+          "CD79A",
+          "CFD",
+          "CLU",
+          "CST3",
+          "CTSA",
+          "DNTT",
+          "FAH",
+          "IL18",
+          "KIT",
+          "POU2AF1",
+          "PYGL",
+          "VPREB1",
+          "ZYX"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 5,
+        "jaccard_index": 0.05263157894736842,
+        "spearman_freq_rho": -0.6588384997088458,
+        "spearman_freq_p": 1.5902597223575609e-24,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CD151",
+          "CD302",
+          "CHRFAM7A",
+          "IL18",
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "IL18"
+    ],
+    "consensus_count": 1,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "svm",
+    "selector": "anova",
+    "k_spec": "50",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 6,
+        "jaccard_index": 0.06382978723404255,
+        "spearman_freq_rho": -0.6302224072127155,
+        "spearman_freq_p": 5.544676969307949e-23,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CD33"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD302",
+          "CD33",
+          "LYN",
+          "SMARCA4",
+          "TCF3"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 14,
+        "jaccard_index": 0.16279069767441862,
+        "spearman_freq_rho": -0.3214294933735434,
+        "spearman_freq_p": 3.60773603616942e-05,
+        "canonical_overlap_count": 3,
+        "canonical_overlap_genes": [
+          "CD33",
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD302",
+          "CD33",
+          "CD63",
+          "CD79A",
+          "CFD",
+          "CLU",
+          "CST3",
+          "CTSA",
+          "DNTT",
+          "FAH",
+          "POU2AF1",
+          "VPREB1",
+          "ZYX"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 8,
+        "jaccard_index": 0.08695652173913043,
+        "spearman_freq_rho": -0.6043117699672028,
+        "spearman_freq_p": 2.6895512782012814e-14,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CD33"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CACNB3",
+          "CD151",
+          "CD302",
+          "CD33",
+          "CHRFAM7A",
+          "IL18",
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "APLP2",
+      "CD302",
+      "CD33"
+    ],
+    "consensus_count": 3,
+    "consensus_canonical_biomarkers": [
+      "CD33"
+    ]
+  },
+  {
+    "model": "svm",
+    "selector": "mi",
+    "k_spec": "50",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 3,
+        "jaccard_index": 0.030927835051546393,
+        "spearman_freq_rho": -0.7124927009264129,
+        "spearman_freq_p": 5.528104879384381e-45,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CD302",
+          "IL18",
+          "LYN"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 14,
+        "jaccard_index": 0.16279069767441862,
+        "spearman_freq_rho": -0.20482400811745177,
+        "spearman_freq_p": 0.003454583953207293,
+        "canonical_overlap_count": 2,
+        "canonical_overlap_genes": [
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD302",
+          "CD63",
+          "CD79A",
+          "CFD",
+          "CST3",
+          "CTSA",
+          "DNTT",
+          "FAH",
+          "IL18",
+          "POU2AF1",
+          "PYGL",
+          "VPREB1",
+          "ZYX"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 4,
+        "jaccard_index": 0.041666666666666664,
+        "spearman_freq_rho": -0.6588384997088458,
+        "spearman_freq_p": 1.5902597223575609e-24,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CD151",
+          "CD302",
+          "IL18",
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "CD302",
+      "IL18"
+    ],
+    "consensus_count": 2,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "rf",
+    "selector": "anova",
+    "k_spec": "50",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 5,
+        "jaccard_index": 0.05263157894736842,
+        "spearman_freq_rho": -0.6302224072127155,
+        "spearman_freq_p": 5.544676969307949e-23,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "APLP2",
+          "CD302",
+          "LYN",
+          "SMARCA4",
+          "TCF3"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 15,
+        "jaccard_index": 0.17647058823529413,
+        "spearman_freq_rho": -0.3214294933735434,
+        "spearman_freq_p": 3.60773603616942e-05,
+        "canonical_overlap_count": 3,
+        "canonical_overlap_genes": [
+          "CD33",
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD302",
+          "CD33",
+          "CD63",
+          "CD79A",
+          "CFD",
+          "CLU",
+          "CST3",
+          "CTSA",
+          "DNTT",
+          "FAH",
+          "POU2AF1",
+          "PYGL",
+          "VPREB1",
+          "ZYX"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 6,
+        "jaccard_index": 0.06382978723404255,
+        "spearman_freq_rho": -0.6043117699672028,
+        "spearman_freq_p": 2.6895512782012814e-14,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "APLP2",
+          "CACNB3",
+          "CD151",
+          "CD302",
+          "CHRFAM7A",
+          "IL18"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "APLP2",
+      "CD302"
+    ],
+    "consensus_count": 2,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "rf",
+    "selector": "mi",
+    "k_spec": "50",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 3,
+        "jaccard_index": 0.030927835051546393,
+        "spearman_freq_rho": -0.7124927009264129,
+        "spearman_freq_p": 5.528104879384381e-45,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CD302",
+          "IL18",
+          "LYN"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 15,
+        "jaccard_index": 0.17647058823529413,
+        "spearman_freq_rho": -0.20482400811745177,
+        "spearman_freq_p": 0.003454583953207293,
+        "canonical_overlap_count": 3,
+        "canonical_overlap_genes": [
+          "CD33",
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD302",
+          "CD33",
+          "CD63",
+          "CD79A",
+          "CFD",
+          "CST3",
+          "CTSA",
+          "DNTT",
+          "FAH",
+          "IL18",
+          "POU2AF1",
+          "PYGL",
+          "VPREB1",
+          "ZYX"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 6,
+        "jaccard_index": 0.06382978723404255,
+        "spearman_freq_rho": -0.6588384997088458,
+        "spearman_freq_p": 1.5902597223575609e-24,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CACNB3",
+          "CD151",
+          "CD302",
+          "CHRFAM7A",
+          "IL18",
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "CD302",
+      "IL18"
+    ],
+    "consensus_count": 2,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "logreg",
+    "selector": "anova",
+    "k_spec": "auto",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 6,
+        "jaccard_index": 0.06382978723404255,
+        "spearman_freq_rho": -0.5252040093854589,
+        "spearman_freq_p": 2.2521784182459806e-83,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CD33"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD302",
+          "CD33",
+          "IL18",
+          "LYN",
+          "TCF3"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 4,
+        "jaccard_index": 0.041666666666666664,
+        "spearman_freq_rho": 0.4043657789036957,
+        "spearman_freq_p": 1.1511999062152062e-212,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CLU",
+          "DNTT",
+          "KIT",
+          "VPREB1"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 1,
+        "jaccard_index": 0.010101010101010102,
+        "spearman_freq_rho": 0.2560323702174154,
+        "spearman_freq_p": 5.503250793923362e-82,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [],
+    "consensus_count": 0,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "logreg",
+    "selector": "mi",
+    "k_spec": "auto",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 2,
+        "jaccard_index": 0.02040816326530612,
+        "spearman_freq_rho": -0.5831206259191495,
+        "spearman_freq_p": 5.312053028019885e-103,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "IL18",
+          "LYN"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 4,
+        "jaccard_index": 0.041666666666666664,
+        "spearman_freq_rho": 0.3217898172234847,
+        "spearman_freq_p": 5.387366075276085e-131,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "DNTT",
+          "KIT",
+          "SERPING1",
+          "VPREB1"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 1,
+        "jaccard_index": 0.010101010101010102,
+        "spearman_freq_rho": 0.2391934253887302,
+        "spearman_freq_p": 1.730060734238734e-71,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [],
+    "consensus_count": 0,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "svm",
+    "selector": "anova",
+    "k_spec": "auto",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 5,
+        "jaccard_index": 0.05263157894736842,
+        "spearman_freq_rho": 0.09551641467168794,
+        "spearman_freq_p": 1.7677734383691037e-12,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CD33"
+        ],
+        "overlap_genes": [
+          "CD302",
+          "CD33",
+          "CD63",
+          "LYN",
+          "TCF3"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 4,
+        "jaccard_index": 0.041666666666666664,
+        "spearman_freq_rho": 0.3840436074441876,
+        "spearman_freq_p": 2.7430552293456825e-190,
+        "canonical_overlap_count": 2,
+        "canonical_overlap_genes": [
+          "CD33",
+          "MPO"
+        ],
+        "overlap_genes": [
+          "AZU1",
+          "CD33",
+          "CFD",
+          "MPO"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 1,
+        "jaccard_index": 0.010101010101010102,
+        "spearman_freq_rho": 0.22354571292265757,
+        "spearman_freq_p": 1.9134762364752118e-62,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CD33"
+        ],
+        "overlap_genes": [
+          "CD33"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "CD33"
+    ],
+    "consensus_count": 1,
+    "consensus_canonical_biomarkers": [
+      "CD33"
+    ]
+  },
+  {
+    "model": "svm",
+    "selector": "mi",
+    "k_spec": "auto",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 4,
+        "jaccard_index": 0.041666666666666664,
+        "spearman_freq_rho": 0.09602635051524229,
+        "spearman_freq_p": 1.346013847901656e-12,
+        "canonical_overlap_count": 1,
+        "canonical_overlap_genes": [
+          "CST3"
+        ],
+        "overlap_genes": [
+          "CACNB3",
+          "CD302",
+          "CST3",
+          "LYN"
+        ]
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 4,
+        "jaccard_index": 0.041666666666666664,
+        "spearman_freq_rho": 0.2699184241379967,
+        "spearman_freq_p": 2.970461227606933e-91,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CD302",
+          "CD63",
+          "CTSA",
+          "EMR1"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 2,
+        "jaccard_index": 0.02040816326530612,
+        "spearman_freq_rho": 0.20885401301769876,
+        "spearman_freq_p": 1.457501886626197e-54,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CD300C",
+          "CD302"
+        ]
+      }
+    },
+    "consensus_genes": [
+      "CD302"
+    ],
+    "consensus_count": 1,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "rf",
+    "selector": "anova",
+    "k_spec": "auto",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 0,
+        "jaccard_index": 0.0,
+        "spearman_freq_rho": -0.43502795984275866,
+        "spearman_freq_p": 1.7213755589879468e-08,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": []
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 16,
+        "jaccard_index": 0.19047619047619047,
+        "spearman_freq_rho": 0.3697454217311936,
+        "spearman_freq_p": 1.8077560172409102e-175,
+        "canonical_overlap_count": 4,
+        "canonical_overlap_genes": [
+          "CD19",
+          "CD33",
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD19",
+          "CD22",
+          "CD302",
+          "CD33",
+          "CD63",
+          "CD79A",
+          "CD79B",
+          "CFD",
+          "CST3",
+          "DNTT",
+          "FAH",
+          "POU2AF1",
+          "PYGL",
+          "TCL1A",
+          "VPREB1"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 0,
+        "jaccard_index": 0.0,
+        "spearman_freq_rho": 0.01586750761961467,
+        "spearman_freq_p": 0.2424671526575192,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": []
+      }
+    },
+    "consensus_genes": [],
+    "consensus_count": 0,
+    "consensus_canonical_biomarkers": []
+  },
+  {
+    "model": "rf",
+    "selector": "mi",
+    "k_spec": "auto",
+    "cohorts": [
+      "golub",
+      "gse51082",
+      "mile"
+    ],
+    "top_n": 50,
+    "pairwise": {
+      "golub_vs_gse51082": {
+        "cohort_a": "golub",
+        "cohort_b": "gse51082",
+        "top_n": 50,
+        "overlap_count": 0,
+        "jaccard_index": 0.0,
+        "spearman_freq_rho": -0.7180356679538432,
+        "spearman_freq_p": 2.7621468152578956e-27,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": []
+      },
+      "golub_vs_mile": {
+        "cohort_a": "golub",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 13,
+        "jaccard_index": 0.14942528735632185,
+        "spearman_freq_rho": 0.30710122016377084,
+        "spearman_freq_p": 6.771825132460281e-119,
+        "canonical_overlap_count": 3,
+        "canonical_overlap_genes": [
+          "CD33",
+          "CST3",
+          "FAH"
+        ],
+        "overlap_genes": [
+          "APLP2",
+          "CD33",
+          "CD63",
+          "CD79A",
+          "CFD",
+          "CST3",
+          "CTSA",
+          "DNTT",
+          "FAH",
+          "PYGL",
+          "TCL1A",
+          "VPREB1",
+          "ZYX"
+        ]
+      },
+      "gse51082_vs_mile": {
+        "cohort_a": "gse51082",
+        "cohort_b": "mile",
+        "top_n": 50,
+        "overlap_count": 4,
+        "jaccard_index": 0.047058823529411764,
+        "spearman_freq_rho": 0.07640572459189751,
+        "spearman_freq_p": 1.7391183900444928e-08,
+        "canonical_overlap_count": 0,
+        "canonical_overlap_genes": [],
+        "overlap_genes": [
+          "CACNB3",
+          "CD151",
+          "IL18",
+          "LIG4"
+        ]
+      }
+    },
+    "consensus_genes": [],
+    "consensus_count": 0,
+    "consensus_canonical_biomarkers": []
+  }
+]
