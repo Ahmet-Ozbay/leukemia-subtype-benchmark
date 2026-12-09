@@ -1,49 +1,50 @@
 # Appendix B: Technical Explanations ("In My Own Words")
 
-This document fulfills Section 9.2 of the Semester Project Guide, providing concise technical explanations of model principles, leakage prevention strategies, and unexpected findings.
+This document fulfills Section 8.1 of the Semester Project Guide, providing concise technical explanations of model principles and bias–variance trade-offs, exact code-level leakage prevention proofs, and unexpected empirical findings verified across Golub ($n=72$), GSE51082 ($n=66$), and MILE ($n=1{,}292$).
 
 ---
 
 ## 1. Selected Machine Learning Methods & Critical Hyperparameters
 
-### A. $L_1$-Penalized Logistic Regression (Lasso / ElasticNet)
-- **Principle:** Adds the sum of absolute coefficient values ($L_1$ norm) as a regularization penalty to the log-loss objective function. Geometrically, the $L_1$ constraint ball has sharp corners; as loss contours expand, they intersect these vertices, driving the coefficients of uninformative features **strictly to zero**. Consequently, the model functions simultaneously as an embedded sparse biomarker selector.
-- **Critical Hyperparameter 1 ($C$ — Inverse Regularization Strength):**
-  - *Bias-Variance Impact:* Small $C$ (strong penalty) heavily constrains model capacity, zeroing out non-essential gene weights, increasing bias but drastically curbing variance in $p \gg n$ regimes. Large $C$ decreases bias but leads to severe memorization of noise.
-- **Critical Hyperparameter 2 (`l1_ratio` / Solver Selection):**
-  - *Bias-Variance Impact:* In ElasticNet mode, determines the trade-off between $L_1$ and $L_2$ penalties. While pure Lasso selects arbitrarily from collinear gene groups, ElasticNet encourages grouped selection, stabilizing variance across correlated transcriptomic networks.
+### A. $L_1$/ElasticNet Penalized Logistic Regression
+- **Principle:** Models class log-odds $\log\frac{P(y=1\mid \mathbf{x})}{P(y=0\mid \mathbf{x})} = \mathbf{w}^\top \mathbf{x} + b$ by minimizing balanced binary cross-entropy augmented with mixed penalty $\lambda[\alpha \|\mathbf{w}\|_1 + \frac{1-\alpha}{2}\|\mathbf{w}\|_2^2]$ (`class_weight="balanced"` handles the $47:25$ ALL/AML imbalance). $L_1$ vertices drive uninformative gene weights strictly to zero, while $L_2$ groups correlated co-expressed markers.
+- **Critical Hyperparameter 1 ($C = 1/\lambda \in [10^{-3}, 10^2]$):**
+  - *Bias–Variance Impact:* Small $C$ applies heavy shrinkage, suppressing variance on $p \gg n$ noise at higher bias (AUC collapses to $0.50$ below $\log_{10}(C) < -1.5$), whereas moderate $C \in [0.1, 10]$ stabilizes near $1.00$ inner AUC.
+- **Critical Hyperparameter 2 (`l1_ratio` $\alpha \in [0, 1]$):**
+  - *Bias–Variance Impact:* Governs sparsity vs. grouped shrinkage. Pure Lasso ($\alpha \to 1$) increases feature-selection variance across collinear transcripts, whereas ElasticNet ($\alpha \approx 0.37$ on Golub 38/34) retains correlated hallmarks (`0.975` BalAcc, `1.000` AUC).
 
 ### B. Support Vector Machines (Linear and RBF Kernels)
-- **Principle:** Identifies the optimal decision hyperplane that maximizes the geometric margin between classes (ALL and AML). The Radial Basis Function (RBF) kernel projects input samples into an infinite-dimensional Hilbert feature space to resolve non-linear transcriptomic patterns. The decision function relies exclusively on boundary instances (support vectors).
-- **Critical Hyperparameter 1 ($C$ — Soft Margin Penalty):**
-  - *Bias-Variance Impact:* Low $C$ tolerates margin violations to enforce a wider, smoother margin (higher bias, lower variance, better generalization). High $C$ penalizes misclassifications aggressively, seeking a tighter separation (lower bias, higher variance, risk of overfitting).
-- **Critical Hyperparameter 2 ($\gamma$ — Kernel Coefficient):**
-  - *Bias-Variance Impact:* Small $\gamma$ broadens the Gaussian influence of each support vector (smoother decision boundaries, lower variance). High $\gamma$ creates localized decision boundaries around individual training points, producing extreme variance.
+- **Principle:** Identifies the separating hyperplane $\mathbf{w}^\top \phi(\mathbf{x}) + b = 0$ maximizing geometric margin subject to slack penalty $C\sum_i \xi_i$. Depending strictly on boundary support vectors avoids singular $p \times p$ covariance inversion in $p \gg n$ spaces.
+- **Critical Hyperparameter 1 ($C \in [10^{-3}, 10^3]$):**
+  - *Bias–Variance Impact:* Low $C$ widens soft margins (higher bias, lower outlier variance); large $C$ enforces tight training fit (low bias, higher small-$n$ variance).
+- **Critical Hyperparameter 2 (`kernel` & $\gamma \in [10^{-5}, 10^{-1}]$):**
+  - *Bias–Variance Impact:* Linear kernels remain stable across six orders of magnitude in $C$, whereas narrow RBF kernels (high $\gamma$) over-localize around training samples and drop below $0.70$ inner AUC unless $C$ is high.
 
 ### C. Random Forest
-- **Principle:** An ensemble of de-correlated decision trees combining bootstrap aggregating (bagging) and the random subspace method. Each tree is trained on a distinct bootstrap sample, and at each split, the best feature is chosen from a random subset of $\sqrt{p}$ candidate genes.
-- **Critical Hyperparameter 1 (`max_depth` or `min_samples_leaf`):**
-  - *Bias-Variance Impact:* Restricting tree depth introduces slight bias to individual trees but significantly dampens ensemble variance, preventing the trees from over-indexing on rare transcriptomic outliers.
-- **Critical Hyperparameter 2 (`n_estimators` — Number of Trees):**
-  - *Bias-Variance Impact:* Increasing the ensemble size does not alter asymptotic bias, but reduces variance monotonically by averaging uncorrelated predictions, converging stably without overfitting.
+- **Principle:** Averages $T$ de-correlated classification trees built on bootstrap resamples with random gene subsampling $m_{\text{feat}} \in \{\sqrt{p}, \log_2 p, 0.3p, 0.5p\}$ at each split.
+- **Critical Hyperparameter 1 (`max_depth` $\in \{3, 5, 10, 20, \infty\}$):**
+  - *Bias–Variance Impact:* Shallow trees (`depth=3--5`) raise bias slightly while preventing leaf memorization on noisy small-$n$ cohorts (`0.996` inner Golub AUC).
+- **Critical Hyperparameter 2 (`n_estimators` $\in \{100, 200, 300, 500\}$):**
+  - *Bias–Variance Impact:* Monotonically decreases ensemble prediction variance without inflating bias (`200--300` trees saturate at `0.996` inner AUC), though axis-aligned splits slightly trail smooth SVM/TabPFN boundaries on large-$n$ MILE (`0.978` vs. `0.984`).
 
 ---
 
-## 2. Preventing Data Leakage: Code References
+## 2. Preventing Data Leakage: Line-Referenced Code Proof
 
-1. **Patient Identifier Alignment vs. Column Ordering:**
-   - [`src/data/processors/golub.py`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/data/processors/golub.py): Raw CSV files list patient columns out of numerical sequence. Labels are resolved strictly via `sample_id` from `actual.csv`. Disjoint sample splits ($n=38$ train vs. $n=34$ test) are verified in [`tests/test_make_dataset.py`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/tests/test_make_dataset.py#L110).
-2. **Leak-Free Probe Collapsing (`ProbeCollapser`):**
-   - [`src/features/collapser.py`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/features/collapser.py#L70): Selecting the most informative probe targeting a HUGO gene based on variance is executed **strictly on training fold samples**. `ProbeCollapser.fit()` computes probe variances solely on `X_train` and freezes selected probe indices. `transform()` maps the test fold blindly using those frozen indices. Verified in [`tests/test_gene_mapping.py`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/tests/test_gene_mapping.py#L220).
-3. **Encapsulated Preprocessing & Feature Selection:**
-   - Preprocessing steps (`StandardScaler`, `SelectKBest`, SMOTE) are encapsulated within `imblearn.pipeline.Pipeline` objects, ensuring the outer test fold is never exposed to fold-internal statistics during nested cross-validation.
+1. **Fold-Internal Probe Collapsing:**
+   - [`src/features/collapser.py`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/features/collapser.py#L53) (`ProbeCollapser.fit()`, L53) computes probe variances strictly on training fold `X` and freezes `self.selected_probes_`. [`transform()`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/features/collapser.py#L119) (L119) indexes those frozen probes blindly on unseen validation/test samples.
+2. **Stateless Nested CV Pipelines:**
+   - [`src/models/nested_cv.py`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/nested_cv.py#L73) (`build_full_pipeline()`, L73) seals `ProbeCollapser`, `Log2Transform`, `OptionalStandardScaler`, selectors ([`SafeANOVAFeatureSelector`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/transformers.py#L226), L226; [`DeterministicMISelector`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/transformers.py#L251), L251), optional fold-internal SMOTE, and classifiers inside scikit-learn pipelines tuned strictly via [`_precompute_inner_folds()`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/nested_cv.py#L167) (L167) and [`_tune_with_optuna()`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/nested_cv.py#L341) (L341).
+3. **Target-Free $n=1$ Cross-Platform Scaling:**
+   - [`PerSampleRankTransformer`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/transformers.py#L140) (`src/models/transformers.py:L140`) transforms each patient vector independently ($n=1$) inside [`_build_transfer_gene_pipeline()`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/transfer.py#L275) (`src/models/transfer.py:L275`) for zero-shot evaluation in [`evaluate_zero_shot_target()`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/src/models/transfer.py#L476) (L476).
+4. **Automated Falsification & $n=1$ Tests:**
+   - [`test_null_data_zero_leakage_proof`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/tests/test_models.py#L138) (`tests/test_models.py:L138`) confirms Gaussian null noise ($n=72, p=1{,}000$) yields chance ROC-AUC ($\approx 0.50$), while [`test_transfer_single_patient_n1_invariance`](file:///c:/Users/Ozbay/Desktop/leukemia-subtype-benchmark/tests/test_transfer.py#L83) (`tests/test_transfer.py:L83`) verifies bit-for-bit target $n=1$ invariance.
 
 ---
 
-## 3. Unexpected Findings and Biological Insights
+## 3. Unexpected Empirical Findings
 
-- **Observation (PCA vs. Non-Linear Manifold Separation):**
-  In the exploratory data analysis (Figure 2), the first two linear principal components (PC1: 11.9%, PC2: 8.6%) exhibit substantial spatial overlap between ALL and AML samples. Conversely, unsupervised non-linear manifold techniques (t-SNE and UMAP) partition the two leukemia subtypes into distinct clusters without any access to class labels.
-- **Interpretation:**
-  In a high-dimensional space of $p = 7{,}129$ features, the majority of global variance arises from uncoordinated baseline transcription, metabolic background, and experimental noise rather than subtype-specific pathology. Because PCA captures directions of maximum total variance, it is easily dominated by this non-specific variance. In contrast, t-SNE and UMAP preserve local neighborhood affinities, effectively isolating subtle non-linear transcriptomic signatures from background noise.
-
+1. **DQN3 Threshold Collapse ($0.500$ BalAcc) Despite $0.990$ ROC-AUC:**
+   - Under `source_zscore`, models trained on Golub or GSE51082 retained strong ranking ($0.990$ AUC) on MILE but collapsed to exact $0.500$ Balanced Accuracy under Auto-$k$ because bounded $(0, 1)$ DQN3 intensities shifted all target samples onto one side of the fixed source decision intercept. Switching to patient-isolated $n=1$ `per_sample_rank` normalization restored zero-shot transfer up to $0.962$ ($\text{Golub}\to\text{MILE}$) and $1.000$ ($\text{MILE}\to\text{Golub}$).
+2. **Persistence of the Random Subset Paradox on $n=1{,}292$ MILE:**
+   - Even with $n=1{,}292$ samples, $500$ random genes achieved $0.981$ Balanced Accuracy (statistically tied with $0.984$ supervised SVM), yet fold-to-fold Jaccard stability collapsed from $0.903$ (ANOVA) to $0.004$ (Random) and $k=50$ random transfer dropped to $0.575\text{--}0.739$, demonstrating that biological co-expression embeds genome-wide predictive signal while only supervised selection recovers reproducible biomarkers.
