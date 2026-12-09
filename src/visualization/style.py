@@ -10,10 +10,83 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple, Union
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
 from src.config import FIGURES_DIR
+
+MODEL_DISPLAY_NAMES: Dict[str, str] = {
+    "logreg": "LogReg (ElasticNet)",
+    "svm": "SVM (Linear/RBF)",
+    "rf": "Random Forest",
+    "mlp": "Regularized MLP (B1)",
+    "ft_transformer": "FT-Transformer (B2)",
+    "tabpfn_v2": "TabPFN v2 (B2)",
+    "tabpfn_v35": "TabPFN-3.5 (B2)",
+    "mlp_finetuned": "MLP (MILE->Golub FT)",
+    "random": "Random Subset (M=30)",
+}
+
+MODEL_PALETTE_ACADEMIC: Dict[str, str] = {
+    "logreg": "#0072B2",         # Okabe-Ito Deep Blue
+    "svm": "#D55E00",            # Okabe-Ito Vermilion
+    "rf": "#009E73",             # Okabe-Ito Bluish Green
+    "mlp": "#CC79A7",            # Okabe-Ito Reddish Purple
+    "ft_transformer": "#E69F00", # Okabe-Ito Orange
+    "tabpfn_v2": "#56B4E9",      # Okabe-Ito Sky Blue
+    "tabpfn_v35": "#2B2D42",     # Deep Slate Indigo
+    "mlp_finetuned": "#B2182B",  # Rich Crimson
+    "random": "#7F7F7F",         # Neutral Gray
+}
+
+MODEL_PALETTE_GRAYSCALE: Dict[str, str] = {
+    "logreg": "#1A1A1A",
+    "svm": "#404040",
+    "rf": "#666666",
+    "mlp": "#858585",
+    "ft_transformer": "#525252",
+    "tabpfn_v2": "#A3A3A3",
+    "tabpfn_v35": "#000000",
+    "mlp_finetuned": "#2E2E2E",
+    "random": "#BDBDBD",
+}
+
+MODEL_MARKERS: Dict[str, str] = {
+    "logreg": "o",
+    "svm": "s",
+    "rf": "^",
+    "mlp": "D",
+    "ft_transformer": "v",
+    "tabpfn_v2": "P",
+    "tabpfn_v35": "*",
+    "mlp_finetuned": "X",
+    "random": "x",
+}
+
+MODEL_LINESTYLES: Dict[str, str] = {
+    "logreg": "-",
+    "svm": "--",
+    "rf": "-.",
+    "mlp": ":",
+    "ft_transformer": "-",
+    "tabpfn_v2": "--",
+    "tabpfn_v35": "-",
+    "mlp_finetuned": "-",
+    "random": ":",
+}
+
+
+def get_model_style(model_key: str, preset: str = "academic") -> Dict[str, str]:
+    """Returns color, marker, linestyle, and display label for a benchmark model."""
+    pal = MODEL_PALETTE_GRAYSCALE if preset == "grayscale" else MODEL_PALETTE_ACADEMIC
+    return {
+        "color": pal.get(model_key, "#333333"),
+        "marker": MODEL_MARKERS.get(model_key, "o"),
+        "linestyle": MODEL_LINESTYLES.get(model_key, "-"),
+        "label": MODEL_DISPLAY_NAMES.get(model_key, model_key),
+    }
 
 STYLE_PRESETS: Dict[str, Dict[str, Any]] = {
     "grayscale": {
@@ -61,7 +134,7 @@ STYLE_PRESETS: Dict[str, Dict[str, Any]] = {
         "style": "ticks",
         "context": "paper",
         "font_family": "sans-serif",
-        "font_size": 9,
+        "font_size": 9.5,
         "palette": {
             0: "#1f77b4",       # ALL: Deep Blue
             1: "#d62728",       # AML: Crimson Red

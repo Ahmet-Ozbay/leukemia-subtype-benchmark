@@ -1,0 +1,22 @@
+cohort,model,display_name,selector,balanced_accuracy_mean,fit_time_sec_mean,fit_time_sec_std,predict_time_sec_mean,predict_time_sec_std,total_wall_sec,hardware
+golub,logreg,LogReg (ElasticNet),mi,0.94844,12.12866,3.30977,0.01467,0.00675,127.857,"CPU (Intel/AMD, saga)"
+golub,svm,SVM (Linear/RBF),mi,0.95844,11.59132,5.08641,0.02054,0.02263,31.006,CPU (libsvm / liblinear)
+golub,rf,Random Forest,mi,0.95311,12.30595,3.53049,0.02733,0.00832,253.635,CPU (multi-core)
+golub,mlp,Regularized MLP (B1),mi,0.95267,0.20092,0.06506,0.00094,0.00044,1319.792,NVIDIA RTX 3050 Ti (4 GB CUDA)
+golub,ft_transformer,FT-Transformer (B2),anova,0.95533,0.69434,0.48297,0.00352,0.00158,2296.283,"NVIDIA RTX 3050 Ti (4 GB CUDA, bf16)"
+golub,tabpfn_v2,TabPFN v2 (B2),mi,0.95444,0.23661,0.16749,1.80251,0.29309,1004.077,NVIDIA RTX 3050 Ti (4 GB CUDA)
+golub,tabpfn_v35,TabPFN-3.5 (B2),mi,0.96267,0.52749,0.0445,1.09114,0.44082,1015.718,RTX 3050 Ti CUDA (CPU fallback MILE k>=400)
+gse51082,logreg,LogReg (ElasticNet),anova,1.0,0.12581,0.03038,0.01174,0.00271,55.288,"CPU (Intel/AMD, saga)"
+gse51082,svm,SVM (Linear/RBF),anova,1.0,0.18722,0.07086,0.04599,0.02596,8.962,CPU (libsvm / liblinear)
+gse51082,rf,Random Forest,anova,1.0,0.46855,0.2172,0.02502,0.01032,184.471,CPU (multi-core)
+gse51082,mlp,Regularized MLP (B1),anova,1.0,0.23396,0.03494,0.00087,0.00037,1384.873,NVIDIA RTX 3050 Ti (4 GB CUDA)
+gse51082,ft_transformer,FT-Transformer (B2),anova,1.0,1.27786,0.34161,0.00399,0.00143,3617.871,"NVIDIA RTX 3050 Ti (4 GB CUDA, bf16)"
+gse51082,tabpfn_v2,TabPFN v2 (B2),mi,1.0,0.09845,0.00666,1.33471,0.04505,800.185,NVIDIA RTX 3050 Ti (4 GB CUDA)
+gse51082,tabpfn_v35,TabPFN-3.5 (B2),anova,1.0,0.55855,0.06017,0.81169,0.09995,1054.52,RTX 3050 Ti CUDA (CPU fallback MILE k>=400)
+mile,logreg,LogReg (ElasticNet),anova,0.98113,12.28881,7.61431,0.10473,0.0686,1984.636,"CPU (Intel/AMD, saga)"
+mile,svm,SVM (Linear/RBF),mi,0.98389,27.22686,19.85796,0.64956,0.39516,2110.964,CPU (libsvm / liblinear)
+mile,rf,Random Forest,anova,0.9777,48.12295,78.58177,0.14334,0.09776,18508.77,CPU (multi-core)
+mile,mlp,Regularized MLP (B1),mi,0.98162,0.39882,0.22122,0.00076,0.00027,1450.285,NVIDIA RTX 3050 Ti (4 GB CUDA)
+mile,ft_transformer,FT-Transformer (B2),mi,0.98273,7.90278,2.97065,0.03478,0.01219,2974.444,"NVIDIA RTX 3050 Ti (4 GB CUDA, bf16)"
+mile,tabpfn_v2,TabPFN v2 (B2),mi,0.98299,2.64829,0.52905,16.56748,4.95214,2538.276,NVIDIA RTX 3050 Ti (4 GB CUDA)
+mile,tabpfn_v35,TabPFN-3.5 (B2),mi,0.9835,0.64114,0.30793,28.10992,23.50771,3326.335,RTX 3050 Ti CUDA (CPU fallback MILE k>=400)
