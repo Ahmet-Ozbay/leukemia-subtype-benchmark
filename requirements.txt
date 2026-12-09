@@ -37,6 +37,7 @@ tabpfn>=2.0.0
 # Experiment Utilities
 tqdm>=4.66.0
 pyyaml>=6.0.1
+python-dotenv>=1.0.0
 
 # Testing & Validation
 pytest>=8.0.0

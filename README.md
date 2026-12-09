@@ -1,56 +1,103 @@
 # leukemia-subtype-benchmark
-End-to-end, leak-free machine learning benchmark for ALL vs. AML leukemia subtype classification on high-dimensional microarray gene expression data.
 
-## Setup Instructions
-You can activate and verify the setup with either Conda or venv.
+End-to-end, zero-leakage multi-cohort machine learning, deep learning, and tabular foundation-model benchmark for **Acute Lymphoblastic Leukemia (ALL) vs. Acute Myeloid Leukemia (AML)** subtype classification across three harmonized Affymetrix microarray platforms ($5{,}428$ shared HUGO genes).
 
-### Using Conda (Recommended)
+---
 
+## Quickstart & Single-Command Reproducibility (F9)
+
+All tables, publication figures (`fig1`–`fig15`), and curated pretrained flagship models can be verified and regenerated with a single command:
+
+```bash
+# 1. Instant verification & reproduction (< 1 minute):
+#    Rebuilds unified & runtime tables, regenerates F6 publication figures (fig1-fig15),
+#    and verifies SHA-256 checksums + held-out inference of all 9 curated pretrained models.
+python -m src.experiments.run_all
+
+# 2. Customize visual preset or selective stages:
+python -m src.experiments.run_all --style grayscale
+python -m src.experiments.run_all --stages tables,figures,verify
+
+# 3. Full checkpoint-resumable end-to-end training from raw data (GPU recommended):
+python -m src.experiments.run_all --mode full --skip-download
+```
+
+---
+
+## Environment Setup
+
+Activate and verify the environment via Conda (recommended) or Python `venv`:
+
+### Using Conda
 ```bash
 conda env create -f environment.yml
 conda activate leukemia-subtype-benchmark
 ```
 
-### Using Standard Python venv & pip
+### Using Python `venv` & `pip`
 ```bash
 python3.11 -m venv .venv
-source .venv/bin/activate  
-
-# On Windows: .venv\Scripts\activate
-
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### Verify the Environment
-
-```bash
-python -c "import sklearn, shap, umap, optuna, GEOparse; print('Environment successfully initialized')"
-```
+### Optional API Credentials (`.env`)
+- **Golub Kaggle Download:** Set `KAGGLE_API_TOKEN` in a local untracked `.env` file (or run `python scripts/setup_kaggle_auth.py`). NCBI GEO datasets (*GSE51082*, *MILE / GSE13159*) require no authentication.
+- **TabPFN v2 & TabPFN-3.5 Runtime Weights (PriorLabs License):** Because PriorLabs' non-commercial license prohibits redistributing TabPFN model weights, users must accept the model license at [PriorLabs](https://ux.priorlabs.ai/) and place `TABPFN_TOKEN=...` in `.env` when running live TabPFN inference (`--stages phase4`). All 9 non-TabPFN flagship models in `models/pretrained/` run locally with zero network/token requirements.
 
 ---
 
-## Quickstart Workflow
+## Pretrained Flagship Models (`models/pretrained/`)
 
-Run the complete end-to-end data acquisition, preprocessing, harmonization, and EDA visualization pipeline:
+To allow immediate evaluation and transfer inference without re-running multi-day $5 \times 5$ nested CV sweeps, **`models/pretrained/`** ships **9 curated checkpoints** (**14.43 MB total**) with exact hyperparameters, SHA-256 hashes, and verified held-out metrics recorded in `models/pretrained/manifest.json`:
 
 ```bash
-# 1. Download raw cohorts (Golub via Kaggle Hub, GSE51082 via NCBI GEO)
-python -m src.data.download_data --dataset golub
-python -m src.data.download_data --dataset gse51082
-
-# 2. Ingest, transpose, clip [20, 16000], and impute expression matrices
-python -m src.data.make_dataset
-
-# 3. Map probes to HUGO symbols, collapse duplicates, and harmonize cohorts
-python -m src.data.map_genes --collapse --harmonize
-
-# 4. Generate IEEE conference-ready figures (Grayscale or Academic palette)
-python -m src.visualization.eda --style grayscale
-
-# 5. Run automated test suite (55 unit and invariant verification tests)
-pytest -v
+# Verify SHA-256 integrity and run live held-out inference checks across all 9 models:
+python -m src.experiments.export_pretrained_models --verify-only
 ```
+
+| Checkpoint | Regime & Normalization | Training Set | Held-Out Verification Target |
+|:---|:---|:---|:---|
+| `golub38_logreg_mi_k50.joblib` | LogReg (ElasticNet), MI ($k=50$) | Golub Train ($n=38$) | Golub Test ($n=34$): **0.9750** BalAcc, **1.0000** AUC |
+| `golub38_svm_mi_k50.joblib` | Linear SVM, MI ($k=50$) | Golub Train ($n=38$) | Golub Test ($n=34$): **0.9643** BalAcc, **0.9964** AUC |
+| `golub38_rf_anova_k50.joblib` | Random Forest, ANOVA ($k=50$) | Golub Train ($n=38$) | Golub Test ($n=34$): **0.9393** BalAcc, **0.9893** AUC |
+| `golub38_mlp_mi_k50.pt` | Regularized MLP (B1), MI ($k=50$) | Golub Train ($n=38$) | Golub Test ($n=34$): **0.9750** BalAcc, **0.9893** AUC |
+| `golub38_ft_transformer_anova_k50.pt` | FT-Transformer (B2), ANOVA ($k=50$) | Golub Train ($n=38$) | Golub Test ($n=34$): **0.9643** BalAcc, **0.9857** AUC |
+| `mile_to_external_svm_mi_kauto_rank.joblib` | Zero-Shot SVM, `per_sample_rank`, MI | MILE ($n=1{,}292$) | Golub **0.9800** / GSE51082 **1.0000** BalAcc |
+| `mile_to_external_mlp_anova_k5428_rank.pt` | Zero-Shot MLP (B1), `per_sample_rank`, ANOVA | MILE ($n=1{,}292$) | Golub **1.0000** / GSE51082 **1.0000** BalAcc |
+| `mile_to_golub_finetuned_mlp_anova_k50_rank.pt` | MILE-Pretrained $\to$ Fine-Tuned MLP (`rank`) | MILE $\to$ Golub ($n=38$) | Golub Test ($n=34$): **0.9750** BalAcc, **0.9964** AUC |
+| `golub_to_external_logreg_mi_k500_rank.joblib` | Zero-Shot LogReg, `per_sample_rank`, MI ($k=500$) | Golub ($n=72$) | GSE51082 **1.0000** / MILE **0.9495** BalAcc |
+
+> [!NOTE]
+> See `models/pretrained/manifest.json` for exact verified metrics, SHA-256 checksums, and the full PriorLabs licensing notice for TabPFN v2 & TabPFN-3.5.
+
+---
+
+## Harmonized Three-Cohort Benchmark & Key Results
+
+Every cohort is sanitized, mapped deterministically onto **5,428 shared HUGO gene symbols** preserving **7/7 canonical ALL/AML biomarkers** (*CST3, CD33, CD19, MPO, FAH, MME, LYZ*), and evaluated on identical $5 \times 5$ repeated stratified nested CV outer splits (`CV_SEEDS = [42, 123, 456, 789, 101112]`):
+
+| Cohort | GEO / Platform | Scale / Unit | Acute $n$ (ALL / AML) | Full Cohort | Shared Gene Coverage |
+|:---|:---|:---|---:|:---|---:|
+| **Golub et al. (1999)** | GPL80 (Hu6800) | Linear intensity ($\log_2$ in fold) | $72$ ($47 / 25$) | $38$ train / $34$ test | $5{,}428 / 5{,}545$ ($97.9\%$) |
+| **Agarwal et al. / GSE51082** | GPL96 (HG-U133A) | Pre-normalized RMA ($\log_2$) | $66$ ($29 / 37$) | $139$ (6 hematologic classes) | $5{,}428 / 13{,}214$ ($41.1\%$) |
+| **Haferlach et al. / MILE (GSE13159)** | GPL570 (HG-U133 Plus 2.0) | DQN3 bounded $(0, 1)$ | $1{,}292$ ($750 / 542$) | $2{,}096$ (18 diagnostic classes) | $5{,}428 / 22{,}811$ ($23.8\%$) |
+
+### Headline Auto-$k$ Nested CV Results (Best Supervised Selector per Model)
+
+| Model Family | Golub ($n=72$) BalAcc / AUC | GSE51082 ($n=66$) BalAcc / AUC | MILE ($n=1{,}292$) BalAcc / AUC |
+|:---|:---|:---|:---|
+| **LogReg (ElasticNet)** | $0.948 \pm 0.068$ / $0.993$ | $1.000 \pm 0.000$ / $1.000$ | $0.981 \pm 0.007$ / $0.997$ |
+| **SVM (Linear/RBF)** | $0.958 \pm 0.051$ / $0.989$ | $1.000 \pm 0.000$ / $1.000$ | **$0.984 \pm 0.006$** / **$0.998$** |
+| **Random Forest** | $0.953 \pm 0.065$ / **$0.996$** | $1.000 \pm 0.000$ / $1.000$ | $0.978 \pm 0.009$ / $0.997$ |
+| **Regularized MLP (B1)** | $0.953 \pm 0.064$ / $0.989$ | $1.000 \pm 0.000$ / $1.000$ | $0.982 \pm 0.009$ / $0.997$ |
+| **FT-Transformer (B2)** | $0.955 \pm 0.051$ / $0.989$ | $1.000 \pm 0.000$ / $1.000$ | $0.983 \pm 0.008$ / $0.997$ |
+| **TabPFN v2 (B2)** | $0.954 \pm 0.061$ / $0.995$ | $1.000 \pm 0.000$ / $1.000$ | $0.983 \pm 0.007$ / **$0.998$** |
+| **TabPFN-3.5 (B2)** | **$0.963 \pm 0.059$** / $0.993$ | $1.000 \pm 0.000$ / $1.000$ | **$0.984 \pm 0.008$** / **$0.998$** |
+| **MLP (MILE $\to$ Golub FT, Rank)** | **$0.987 \pm 0.028$** / **$1.000$** | --- | --- |
+
+Full tabular summaries (including Precision, Recall, Specificity, $F_1$, 95% CIs, runtime/hardware costs, and Holm-corrected Wilcoxon/Nadeau–Bengio tests) are persisted in `outputs/tables/`.
 
 ---
 
@@ -58,284 +105,59 @@ pytest -v
 
 ```text
 leukemia-subtype-benchmark/
-├── data/
-│   ├── external/               # Platform annotation files (GPL80, GPL96)
-│   ├── processed/              # Parquet matrices by level (probes, genes, harmonized)
-│   └── raw/                    # Downloaded raw archives (golub, gse51082, mile_study)
 ├── docs/
-│   ├── appendix_b_technical_notes.md  # Mathematical formulations & CV architecture
-│   ├── genai_log.md                   # Appendix A: GenAI traceability & audit log
-│   └── references_verified.md         # 15 verified references with persistent DOIs
+│   ├── appendix_b_technical_notes.md       # Mathematical formulations & CV invariants
+│   ├── genai_log.md                        # Appendix A: GenAI disclosure & audit log
+│   └── references_verified.md              # Verified literature review DOIs
+├── models/pretrained/                      # 9 curated flagship checkpoints + manifest.json
 ├── outputs/
-│   ├── figures/                # Publication-grade figures (Vector PDF & 300 DPI PNG)
-│   └── tables/                 # Harmonization and biomarker mapping CSV/Markdown
+│   ├── figures/                            # Publication Figs 1-15 (300 DPI PNG + vector PDF)
+│   └── tables/                             # Benchmark CSVs, plot_data_cache.json, summary MDs
 ├── scripts/
-│   └── setup_kaggle_auth.py    # Interactive Kaggle credentials configurator
+│   └── setup_kaggle_auth.py                # Optional Kaggle API credential setup
 ├── src/
-│   ├── config.py               # Global seeds, paths, and platform metadata
-│   ├── data/                   # Acquisition, preprocessing, and gene mapping modules
-│   ├── features/               # Zero-leakage scikit-learn transformers (ProbeCollapser)
-│   ├── models/                 # Model evaluation and nested CV engines (Phase II)
-│   └── visualization/          # Publication-grade EDA plotting and styling engine
-├── tests/                      # Automated unit and invariant test suite (60 tests)
-├── environment.yml             # Conda environment specification
-└── requirements.txt            # Pinned pip dependencies
+│   ├── config.py                           # Global seeds, paths, .env loader, k-grid
+│   ├── data/                               # Acquisition, preprocessing, GPL80/96/570 harmonization
+│   ├── features/                           # Leak-free ProbeCollapser transformer
+│   ├── models/                             # Classical pipelines, nested CV, transfer, B1 MLP, B2 FT/TabPFN
+│   ├── experiments/                        # Phase 2-4 scripts, export_pretrained_models.py, run_all.py
+│   └── visualization/                      # style.py, eda.py, mile_eda.py, plot_cache.py, benchmark_plots.py
+├── tests/                                  # Automated pytest verification suite
+├── environment.yml                         # Conda specification
+└── requirements.txt                        # Pinned pip dependencies
 ```
 
 ---
 
-## Data Pipeline & Preprocessing
+## Publication Figure Catalog (`outputs/figures/`, 300 DPI PNG + Vector PDF)
 
-The benchmark evaluates models on leukemia microarray cohorts framed strictly as a binary subtype classification problem (**ALL vs. AML**):
-- **Golub et al. (1999):** Primary benchmark ($n=72$, $p=7{,}129$). Staged via Kaggle Hub.
-- **Agarwal et al. (2015) / GSE51082:** Secondary similar cohort from NCBI GEO ($n=66$ acute leukemia samples: 29 ALL, 37 AML; $n=139$ global 6-class hematologic landscape).
-- **Haferlach et al. (2010) / MILE Study (GSE13159):** Large-scale multicenter cohort from NCBI GEO ($n=2{,}096$ across 11 centers; $n=1{,}292$ acute ALL/AML for transfer evaluation).
+Style presets (`academic` default colorblind-safe Okabe–Ito, `grayscale` monochrome print, `vibrant` slides) are selectable via `--style`.
 
-### 1. Automated Data Acquisition
+### EDA & Cross-Cohort Alignment (Figures 1–6)
+- `fig1_expression_distributions`: Raw vs. $\log_2(x+1)$ intensity skewness stabilization across Golub & GSE51082.
+- `fig2_dimensionality_reduction`: PCA scree/projection, t-SNE, and UMAP unsupervised cluster separation on Golub.
+- `fig3_top_genes_heatmap`: Top-40 BH-FDR differentially expressed genes clustermap (recovering *LYZ, CST3, MPO, FAH, CD33, CD19, MME*).
+- `fig4_batch_effect_diagnostics`: Golub train/test covariate shift, 2-cohort harmonization PCA, tissue confounding ($p=0.743$), and 6-class landscape.
+- `fig5_tissue_confounding_and_landscape`: GSE51082 bone marrow vs. peripheral blood contingency & 6-class PCA.
+- `fig6_mile_eda_and_3cohort_alignment`: MILE DQN3 distribution, 2D PCA ($n=1{,}292$), tissue diagnostic ($p=0.105$), and 3-cohort PCA alignment.
 
-Datasets can be acquired programmatically using the download pipeline without manually downloading or placing files:
-
-```bash
-# Download all cohorts (Golub, GSE51082, MILE)
-python -m src.data.download_data
-
-# Or download a specific dataset:
-python -m src.data.download_data --dataset golub
-python -m src.data.download_data --dataset gse51082
-python -m src.data.download_data --dataset mile
-```
-
-> [!NOTE]
-> **Kaggle API Token (Golub Dataset):**
-> Acquiring the Golub dataset requires a Kaggle API token. You can configure it interactively by running:
-> ```bash
-> python scripts/setup_kaggle_auth.py
-> ```
-> Alternatively, set `KAGGLE_API_TOKEN` in a `.env` file at the project root or in your shell environment. If not detected when running the download script, you will be prompted to configure it.
-> GEO datasets (*GSE51082* and *MILE*) are retrieved publicly via NCBI GEO without authentication.
-
-Downloaded raw archives and tables are automatically organized into dedicated directories under `data/raw/`:
-- `data/raw/golub/`
-- `data/raw/gse51082/`
-- `data/raw/mile_study/`
-
-### 2. Preprocessing Protocol
-
-Once raw data files are acquired, the ingestion pipeline standardizes and sanitizes each cohort:
-1. **Matrix Transposition:** Converts raw gene-by-sample matrices into standard sample-by-feature layout ($n=72$, $p=7{,}129$).
-2. **Metadata Sanitization:** Drops non-numeric call confidence flags (`P`, `A`, `M`) and aligns patient identifiers against ground truth labels without relying on column ordering.
-3. **Thresholding & Imputation:** Clips expression intensities to $[20.0, 16000.0]$ to suppress background noise and sensor saturation, followed by median imputation for any remaining missing values.
-4. **Serialization:** Exports cleaned probe-level partitions to `data/processed/probes/` as high-performance Parquet files.
-
-#### Running Preprocessing
-
-To execute data transformation and preprocessing:
-
-```bash
-# Process all downloaded cohorts
-python -m src.data.make_dataset
-
-# Or process a specific cohort:
-python -m src.data.make_dataset --dataset golub
-python -m src.data.make_dataset --dataset gse51082
-```
-
-### 3. Probe-to-Gene Mapping & Cross-Platform Harmonization
-
-Because different microarray platforms use distinct probe identifier systems, cross-cohort validation requires mapping probes to standardized **HUGO gene symbols** and harmonizing overlapping feature spaces:
-- **Golub et al. (1999):** Affymetrix HuGeneFL / Hu6800 (GEO GPL80) $\to$ 7,129 probes mapped to 5,547 unique HUGO symbols.
-- **Agarwal et al. (2015) / GSE51082:** Affymetrix Human Genome U133A (GEO GPL96) $\to$ 22,283 probes mapped to 13,216 unique HUGO symbols.
-- **Biomarker Validation:** 100% verified cross-platform match for key leukemia biomarkers (*CST3*, *CD33*, *CD19*, *MPO*, *FAH*, *MME/CD10*, *LYZ*).
-- **Cross-Platform Intersection:** **5,428 shared HUGO genes** (97.9% coverage of Golub's mapped genes; 41.1% of GSE51082).
-
-#### Zero-Leakage Probe Collapsing
-When multiple probes target the same gene, `ProbeCollapser` (`sklearn.base.BaseEstimator`, `TransformerMixin`) aggregates them into a single gene feature. To prevent data leakage:
-- When using `max_variance`, probe variances are computed **strictly on training fold samples** inside the pipeline.
-- On benchmark splits, probe selection fits strictly on `golub_train_38` and transforms `golub_test_34`.
-- Row-wise `mean` and `median` strategies are also supported.
-
-```python
-from sklearn.pipeline import Pipeline
-from sklearn.linear_model import LogisticRegression
-from src.features.collapser import ProbeCollapser
-
-# Seamless integration into scikit-learn cross-validation pipelines:
-pipe = Pipeline([
-    ("collapser", ProbeCollapser(
-        probe_to_gene_path="data/processed/annotations/golub_probe_to_gene.parquet",
-        strategy="max_variance"
-    )),
-    ("classifier", LogisticRegression(penalty="l1", solver="saga", max_iter=2000))
-])
-
-# Probe selection is fit strictly on training fold data:
-pipe.fit(X_train_probes, y_train)
-y_pred = pipe.predict(X_test_probes)
-```
-
-#### Running Gene Mapping & Harmonization
-
-```bash
-# Extract annotations and generate harmonization / biomarker summary tables:
-python -m src.data.map_genes
-
-# Full pipeline: extract annotations, collapse to genes, and harmonize cohorts:
-python -m src.data.map_genes --collapse --harmonize
-
-# Custom strategy (e.g. drop multi-mapped probes, use mean aggregation):
-python -m src.data.map_genes --collapse --harmonize --drop-multi-mapped --strategy mean
-```
-
-Generated reports are persisted to:
-- `outputs/tables/gene_harmonization_summary.md` (and `.csv`)
-- `outputs/tables/biomarker_probe_mapping.md` (and `.csv`)
-
-### 4. Processed Directory Organization & Data Accessor API
-
-All processed matrices are organized under `data/processed/` by feature abstraction level:
-
-```
-data/processed/
-├── probes/               # Level 1: Quality-controlled probe-level matrices (p >> n)
-│   ├── golub_train_38.parquet
-│   ├── golub_test_34.parquet
-│   ├── golub_full_72.parquet
-│   ├── gse51082_all_aml.parquet
-│   └── gse51082_full_eda.parquet
-│
-├── genes/                # Level 2: Collapsed HUGO gene-level matrices
-│   ├── golub_train_genes.parquet
-│   ├── golub_test_genes.parquet
-│   ├── golub_full_genes.parquet
-│   ├── gse51082_all_aml_genes.parquet
-│   └── gse51082_full_eda_genes.parquet
-│
-├── harmonized/           # Level 3: Cross-platform harmonized matrices (5428 shared genes)
-│   ├── golub_harmonized_genes.parquet
-│   └── gse51082_harmonized_genes.parquet
-│
-└── annotations/          # Platform probe-to-gene lookup tables (.parquet & .csv)
-    ├── golub_probe_to_gene.parquet
-    └── gse51082_probe_to_gene.parquet
-```
-
-#### Unified `load_dataset` Helper
-
-Downstream scripts, notebooks, and models can load datasets without hardcoding file paths:
-
-```python
-from src.data import load_dataset
-
-# Level 1: Probe space (p >> n)
-df_train_probes = load_dataset("golub", level="probes", split="train")  # (38, 7131)
-df_full_probes  = load_dataset("golub", level="probes", split="full")   # (72, 7131)
-df_gse_probes   = load_dataset("gse51082", level="probes")              # (66, 22286)
-
-# Level 2: Collapsed gene space
-df_train_genes  = load_dataset("golub", level="genes", split="train")   # (38, 5547)
-df_gse_genes    = load_dataset("gse51082", level="genes")               # (66, 13216)
-
-# Level 3: Cross-platform harmonized space (identical columns)
-df_harm_golub   = load_dataset("golub", level="harmonized")             # (72, 5428)
-df_harm_gse     = load_dataset("gse51082", level="harmonized")          # (66, 5428)
-```
-
-### 5. Verification & Automated Testing
-
-A dedicated test suite of 60 automated unit and invariant verification tests (55 passing, 5 integration skips for remote MILE) enforces invariant contracts and verifies data and visualization integrity across all pipeline stages:
-1. **Dataset Dimensions & Integrity:** Validates expected matrix shapes across splits and cohorts.
-2. **Leakage Prevention:** Asserts disjoint sample IDs across train/test splits, and validates `ProbeCollapser` zero-leakage behavior in scikit-learn pipelines.
-3. **Class Balance Integrity:** Validates ground-truth distributions (*Train: 27 ALL / 11 AML; Test: 20 ALL / 14 AML*).
-4. **Sanitization Bounds:** Asserts zero NaNs/Infs and verifies all probe intensities adhere to clipping bounds.
-5. **Harmonization Invariants:** Verifies 5,428 shared genes, 100% biomarker match, and column alignment.
-6. **EDA Engine Assertions:** Verifies generation of publication-grade figures, statistical skewness bounds, PCA variance consistency, and biomarker recovery.
-
-#### Running Tests
-```bash
-pytest -v
-```
+### Benchmark, Ablation, Transfer & Interpretability (Figures 7–15)
+- `fig7_zero_leakage_pipeline`: Complete zero-leakage nested CV, cross-platform transfer, and Ambroise–McLachlan null-control schematic.
+- `fig8_cv_score_boxplots`: Multi-cohort 25-fold Balanced Accuracy distributions across all 7 model families (+ MILE $\to$ Golub fine-tuned MLP) with Wilcoxon–Holm significance callouts.
+- `fig9_roc_pr_curves`: Interpolated 25-fold Mean ROC (with zoomed corner inset) & Precision–Recall curves with $\pm 1$ SD bands on Golub and MILE.
+- `fig10_confusion_matrices`: Golub 38/34 independent fixed-split matrices + aggregated 25-fold outer CV confusion matrices.
+- `fig11_k_ablation_and_random_paradox`: Feature-budget $k$-sweep ($k \in \{3..5428\}$) and accuracy vs. fold-Jaccard stability decoupling resolving the Random Subset Paradox.
+- `fig12_hyperparameter_sensitivity`: Optuna trial landscapes (`LogReg` $C$/penalty, `SVM` $C$/kernel, `RF` depth/trees) & fit-time vs. accuracy Pareto frontier.
+- `fig13_neural_loss_curves_and_transfer`: B1 MLP & B2 FT-Transformer train/validation BCE convergence curves (highlighting early-stopping checkpoint restoration) + MILE $\to$ Golub fine-tuning ablation.
+- `fig14_cross_platform_transfer_heatmap`: 6-direction zero-shot transfer heatmaps contrasting `source_zscore` DQN3 collapse vs. `per_sample_zscore` and `per_sample_rank` recovery.
+- `fig15_feature_importance_and_biomarkers`: Top-15 Golub & MILE consensus SHAP/permutation hallmarks + canonical biomarker recovery (`/7`) vs. fold stability.
 
 ---
 
-## Exploratory Data Analysis (EDA) & Visualization Engine
+## Automated Verification
 
-The benchmark features a modular visualization engine ([`src/visualization/eda.py`](https://github.com/Ahmet-Ozbay/leukemia-subtype-benchmark/blob/main/src/visualization/eda.py)) and styling framework ([`src/visualization/style.py`](https://github.com/Ahmet-Ozbay/leukemia-subtype-benchmark/blob/main/src/visualization/style.py)) engineered for publication-grade scientific graphics. All figures are dual-exported as 300+ DPI raster PNGs and scalable vector PDFs to `outputs/figures/`.
-
-### 1. Style Presets & Theming
-
-Figures support three cohesive styling presets designed for different publishing contexts:
-
-* **`grayscale` (Default):** Strictly monochromatic palette with custom marker geometries (`o`, `s`, `^`), line styles (`-`, `--`, `:`), and hatching patterns (`//`, `xx`) optimized for high-contrast, black-and-white print and IEEE conference compliance.
-* **`academic`:** Subdued, colorblind-friendly scientific palette (`coolwarm`, `crest`, `tab10`) tailored for multi-panel journal articles and digital reading.
-* **`vibrant`:** High-contrast saturated palette optimized for slide decks, conference presentations, and interactive dashboards.
-
-### 2. Command-Line Execution
-
-Generate the complete figure suite with a single command:
+Run the complete test suite verifying data invariants, zero leakage (including Gaussian null controls), gene harmonization, EDA, modeling pipelines, cross-platform transfer, Phase 4 deep/foundation wrappers, F6 figure generation, pretrained checkpoint verification, and `run_all.py`:
 
 ```bash
-# Generate all figures using default monochrome/grayscale IEEE style
-python -m src.visualization.eda --style grayscale
-
-# Generate using academic or vibrant color palettes
-python -m src.visualization.eda --style academic
-python -m src.visualization.eda --style vibrant
-
-# Target a specific cohort (golub or gse51082)
-python -m src.visualization.eda --dataset golub --style academic
-python -m src.visualization.eda --dataset gse51082 --style academic
+pytest tests/ -v
 ```
-
-### 3. Generated Visual Artifacts & Scientific Takeaways
-
-| Artifact | Script / Function | Methods & Parameters | Key Scientific Finding |
-|:---|:---|:---|:---|
-| **Figure 1**<br>`fig1_expression_distributions` | `plot_expression_distributions()` | 4-panel KDE distributions pre- and post-$\log_2(x+1)$ transformation on clipped fluorescence across Golub ($n=72$, Hu6800) and GSE51082 ($n=66$, HG-U133A)(Note: GSE51082's pre-normalized RMA log2 expression values are preserved without raw-intensity clipping). | Raw Affymetrix arrays exhibit severe right-skewness ($6.03$ Golub, $5.07$ GSE51082). $\log_2(x+1)$ transformation stabilizes skewness to $0.57$ and $0.06$, yielding symmetric Gaussian-like profiles and stabilizing inter-gene variance across platforms. |
-| **Figure 2**<br>`fig2_dimensionality_reduction` | `plot_dimensionality_reduction()` | Scree plot (top 15 PCs), 2D PCA ($20.5\%$ top 2 PCs, $51.8\%$ top 15 PCs), 2D t-SNE ($\text{perplexity}=15$, $s=0.28$), 2D UMAP ($\text{metric}=\text{'cosine'}$, $s=0.27$) on Golub ($n=72$). | Linear PCs capture limited variance with partial overlap; however, $k$-NN latent classification improves from $74.8\%$ to $95.8\%$ (silhouette $0.12 \to 0.45$). Non-linear manifolds (t-SNE and UMAP) achieve clean unsupervised cluster separation without label supervision. |
-| **Figure 3**<br>`fig3_top_genes_heatmap` | `plot_top_genes_heatmap()` | Two-sample Welch's $t$-test + Mann-Whitney $U$ test, Benjamini-Hochberg FDR ($p_{\text{FDR}} < 0.001$). Two-way hierarchical clustering (Euclidean, Ward linkage) on top 40 DE genes. | Clustermap dendrogram partitions samples with an Adjusted Rand Index (ARI) of $0.52$, resolving a pure lymphoid cluster (37 B-ALL) and a mixed branch (25 AML, all 9 T-ALL, 1 B-ALL). Data-driven selection recovers canonical markers (*LYZ*, *CST3*, *MPO*, *FAH*, *CD33*, *CD19*, *MME*). |
-| **Figure 4**<br>`fig4_batch_effect_diagnostics` | `plot_batch_effect_diagnostics()` | 4-panel diagnostic: Panel (a) Golub Train ($n=38$) vs Test ($n=34$) covariate shift joint PCA; Panel (b) Cross-cohort Golub ($n=72$) $\leftrightarrow$ GSE51082 ($n=66$) PCA on 5,428 shared genes; Panel (c) GSE51082 tissue confounding contingency (Fisher's exact OR = 1.46, $p=0.743$); Panel (d) GSE51082 6-class global landscape PCA ($n=139$). | Compares the cohort structure across 5,428 shared genes after independent within-cohort standardization. |
-| **Figure 5**<br>`fig5_tissue_confounding_and_landscape` | `plot_tissue_confounding_and_landscape()` | Standalone diagnostic isolating Panel (a) Bone marrow vs Peripheral blood tissue confounding contingency and odds ratio ($p=0.743$), and Panel (b) 6-class hematologic landscape PCA ($n=139$) with multi-subtype boundary distributions. | No statistically significant association between tissue source and leukemia subtype was detected in this cohort (Fisher's exact test, \(p=.743\)). This does not establish the absence of tissue-related confounding. |
-
-### 4. Programmatic Python API
-
-Each visualization function is modular, decoupled from file I/O, and callable directly in custom scripts or Jupyter notebooks:
-
-```python
-import matplotlib.pyplot as plt
-from src.data import load_dataset
-from src.visualization.style import apply_style, save_figure
-from src.visualization.eda import (
-    plot_expression_distributions,
-    plot_dimensionality_reduction,
-    plot_top_genes_heatmap,
-    plot_batch_effect_diagnostics,
-    plot_tissue_confounding_and_landscape,
-)
-
-# 1. Activate styling preset
-apply_style("academic")
-
-# 2. Load data via accessor API
-df_golub = load_dataset("golub", level="probes", split="full")
-df_gse = load_dataset("gse51082", level="probes")
-
-# 3. Generate figures programmatically
-fig1 = plot_expression_distributions(df_golub, df_gse, style="academic")
-fig2 = plot_dimensionality_reduction(df_golub, style="academic")
-fig3 = plot_top_genes_heatmap(df_golub, top_n=40, style="academic")
-fig4 = plot_batch_effect_diagnostics(style="academic")
-
-# 4. Save dual vector PDF + 300 DPI raster PNG
-save_figure(fig1, "fig1_custom_export", output_dir="outputs/figures", preset="academic")
-plt.show()
-```
-
----
-
-## Documentation & Technical Appendices
-
-Detailed methodological formulations, bibliographies, and compliance audits are maintained under `docs/`:
-
-* **`docs/references_verified.md`**: Systematic literature review bibliography containing complete, verified publication metadata and persistent DOI hyperlinks for all the referenced studies.
-* **`docs/genai_log.md`**: **Appendix A** (GenAI Disclosure & Traceability Log) detailing prompt sequences, verification protocols, and human oversight declarations.
-* **`docs/appendix_b_technical_notes.md`**: **Appendix B** (Technical Notes & Mathematical Formulations) detailing the mathematics of probe collapsing, information-theoretic Mutual Information feature selection, and the repeated $5 \times 5$ nested cross-validation protocol.
