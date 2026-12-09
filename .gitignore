@@ -269,6 +269,8 @@ models/*.pkl
 models/*.pt
 models/*.pth
 models/*.onnx
+!models/pretrained/
+!models/pretrained/*
 *.db
 *.sqlite3
 
