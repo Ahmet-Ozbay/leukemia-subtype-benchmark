@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 from sklearn.base import clone
 from sklearn.pipeline import Pipeline
 
@@ -190,6 +191,34 @@ def bootstrap_binary_metrics(
     return out
 
 
+def _fast_paired_boot_metrics(y_t: np.ndarray, y_p: np.ndarray, y_pr: np.ndarray) -> Dict[str, float]:
+    """Exact NumPy/SciPy equivalent of compute_binary_metrics for balanced_accuracy, f1, roc_auc."""
+    pos_mask = y_t == 1
+    neg_mask = ~pos_mask
+    n_pos = int(np.sum(pos_mask))
+    n_neg = int(len(y_t) - n_pos)
+
+    tp = int(np.sum(y_p[pos_mask] == 1)) if n_pos > 0 else 0
+    fn = n_pos - tp
+    tn = int(np.sum(y_p[neg_mask] == 0)) if n_neg > 0 else 0
+    fp = n_neg - tn
+
+    tpr = (tp / n_pos) if n_pos > 0 else 0.0
+    tnr = (tn / n_neg) if n_neg > 0 else 0.0
+    bal_acc = 0.5 * (tpr + tnr) if (n_pos > 0 and n_neg > 0) else (tpr or tnr)
+    denom_f1 = 2 * tp + fp + fn
+    f1 = (2.0 * tp / denom_f1) if denom_f1 > 0 else 0.0
+
+    if n_pos > 0 and n_neg > 0:
+        ranks = rankdata(y_pr, method="average")
+        u1 = float(np.sum(ranks[pos_mask])) - 0.5 * n_pos * (n_pos + 1)
+        auc = u1 / float(n_pos * n_neg)
+    else:
+        auc = 0.5
+
+    return {"balanced_accuracy": float(bal_acc), "roc_auc": float(auc), "f1": float(f1)}
+
+
 def paired_scaler_bootstrap_test(
     y_true: np.ndarray,
     pred_a: np.ndarray,
@@ -207,8 +236,8 @@ def paired_scaler_bootstrap_test(
     pa, pra = np.asarray(pred_a, dtype=int), np.asarray(prob_a, dtype=float)
     pb, prb = np.asarray(pred_b, dtype=int), np.asarray(prob_b, dtype=float)
 
-    point_a = compute_binary_metrics(y_t, pa, pra)
-    point_b = compute_binary_metrics(y_t, pb, prb)
+    point_a = _fast_paired_boot_metrics(y_t, pa, pra)
+    point_b = _fast_paired_boot_metrics(y_t, pb, prb)
     boot_idx = _stratified_bootstrap_indices(y_t, n_resamples=n_resamples, seed=seed)
 
     results: Dict[str, Dict[str, float]] = {}
@@ -216,8 +245,9 @@ def paired_scaler_bootstrap_test(
     diffs: Dict[str, List[float]] = {m: [] for m in metrics_to_test}
 
     for row_idx in boot_idx:
-        ma = compute_binary_metrics(y_t[row_idx], pa[row_idx], pra[row_idx])
-        mb = compute_binary_metrics(y_t[row_idx], pb[row_idx], prb[row_idx])
+        yb = y_t[row_idx]
+        ma = _fast_paired_boot_metrics(yb, pa[row_idx], pra[row_idx])
+        mb = _fast_paired_boot_metrics(yb, pb[row_idx], prb[row_idx])
         for m in metrics_to_test:
             diffs[m].append(float(ma[m] - mb[m]))
 

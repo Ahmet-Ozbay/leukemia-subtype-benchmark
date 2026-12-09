@@ -10,6 +10,17 @@ from src.models.classifiers import (
     get_compact_grid,
     suggest_hyperparams,
 )
+from src.models.deep_cv import (
+    DEEP_MODELS,
+    compute_deep_permutation_interpretability,
+    run_deep_cross_platform_transfer,
+    run_deep_fixed_split,
+    run_deep_nested_cv,
+    run_mlp_transfer_ablation,
+)
+from src.models.deep_mlp import MLP_PARAM_GRID, RegularizedMLP
+from src.models.ft_transformer import FT_PARAM_GRID, FTTransformer
+from src.models.tabpfn_wrapper import fit_predict_tabpfn
 from src.models.interpretability import (
     compute_biomarker_recovery,
     compute_cross_cohort_biomarker_stability,
@@ -91,4 +102,15 @@ __all__ = [
     "paired_scaler_bootstrap_test",
     "fit_source_transfer_model",
     "evaluate_zero_shot_target",
+    "DEEP_MODELS",
+    "MLP_PARAM_GRID",
+    "RegularizedMLP",
+    "FT_PARAM_GRID",
+    "FTTransformer",
+    "fit_predict_tabpfn",
+    "run_deep_nested_cv",
+    "run_deep_fixed_split",
+    "run_mlp_transfer_ablation",
+    "run_deep_cross_platform_transfer",
+    "compute_deep_permutation_interpretability",
 ]
