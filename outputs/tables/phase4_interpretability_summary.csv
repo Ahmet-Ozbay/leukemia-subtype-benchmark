@@ -1,0 +1,9 @@
+exp_id,cohort,model,selector,k_spec,jaccard_mean,jaccard_std,mean_biomarkers_per_fold,top_5_genes,bm_CD19_rate,bm_CD33_rate,bm_CST3_rate,bm_FAH_rate,bm_LYZ_rate,bm_MME_rate,bm_MPO_rate
+golub__mlp__anova__k_50__interp,golub,mlp,anova,50,0.5970346943652892,0.05740840201924753,4.88,"PRTN3, FHL1, STOM, SPTAN1, DNTT",0.8,1.0,1.0,0.68,0.4,0.0,1.0
+golub__mlp__mi__k_50__interp,golub,mlp,mi,50,0.5121480039775842,0.05548680114618919,3.88,"ADA, ELANE, UBXN1, MSH2, TCF3",0.36,1.0,1.0,0.36,0.24,0.0,0.92
+golub__ft_transformer__anova__k_50__interp,golub,ft_transformer,anova,50,0.5970346943652892,0.05740840201924753,4.88,"IL7R, CLU, CCND3, STMN1, CD63",0.8,1.0,1.0,0.68,0.4,0.0,1.0
+golub__ft_transformer__mi__k_50__interp,golub,ft_transformer,mi,50,0.5121480039775842,0.05548680114618919,3.88,"PRMT5, KYNU, NME4, ACADM, STMN1",0.36,1.0,1.0,0.36,0.24,0.0,0.92
+mile__mlp__anova__k_50__interp,mile,mlp,anova,50,0.9029126749437516,0.03283483398818686,3.0,"MPL, DNTT, KIT, ACTA2, LDLRAD4",0.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__mlp__mi__k_50__interp,mile,mlp,mi,50,0.8110392464611209,0.03971581537775456,4.0,"DNTT, LDLRAD4, MPL, CSF3R, RAG1",1.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__ft_transformer__anova__k_50__interp,mile,ft_transformer,anova,50,0.9029126749437516,0.03283483398818686,3.0,"LTBR, MPL, KIT, BLK, ACTA2",0.0,1.0,1.0,1.0,0.0,0.0,0.0
+mile__ft_transformer__mi__k_50__interp,mile,ft_transformer,mi,50,0.8110392464611209,0.03971581537775456,4.0,"PLA2G4A, FHL3, NR1H3, MPL, TMED1",1.0,1.0,1.0,1.0,0.0,0.0,0.0

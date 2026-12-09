@@ -1,0 +1,810 @@
+[
+  {
+    "exp_id": "golub__mlp__anova__k_50__interp",
+    "cohort": "golub",
+    "model": "mlp",
+    "selector": "anova",
+    "k_spec": "50",
+    "jaccard_mean": 0.5970346943652892,
+    "jaccard_std": 0.05740840201924753,
+    "mean_biomarkers_per_fold": 4.88,
+    "biomarker_fold_rates": {
+      "CD19": 0.8,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 0.68,
+      "LYZ": 0.4,
+      "MME": 0.0,
+      "MPO": 1.0
+    },
+    "top_genes": [
+      {
+        "gene": "PRTN3",
+        "mean_perm_auc_drop": 0.007000000000000006
+      },
+      {
+        "gene": "FHL1",
+        "mean_perm_auc_drop": 0.00366666666666667
+      },
+      {
+        "gene": "STOM",
+        "mean_perm_auc_drop": 0.0029999999999999858
+      },
+      {
+        "gene": "SPTAN1",
+        "mean_perm_auc_drop": 0.0022977777777777758
+      },
+      {
+        "gene": "DNTT",
+        "mean_perm_auc_drop": 0.0020088888888888834
+      },
+      {
+        "gene": "LRPAP1",
+        "mean_perm_auc_drop": 0.0019999999999999953
+      },
+      {
+        "gene": "CD63",
+        "mean_perm_auc_drop": 0.001967592592592589
+      },
+      {
+        "gene": "ELANE",
+        "mean_perm_auc_drop": 0.001620915032679735
+      },
+      {
+        "gene": "ZNF22",
+        "mean_perm_auc_drop": 0.00152631578947368
+      },
+      {
+        "gene": "MYL6B",
+        "mean_perm_auc_drop": 0.0013911111111111086
+      },
+      {
+        "gene": "STMN1",
+        "mean_perm_auc_drop": 0.0013888888888888861
+      },
+      {
+        "gene": "MYB",
+        "mean_perm_auc_drop": 0.001265700483091785
+      },
+      {
+        "gene": "SERPINB1",
+        "mean_perm_auc_drop": 0.0011666666666666611
+      },
+      {
+        "gene": "FTL",
+        "mean_perm_auc_drop": 0.0011111111111111126
+      },
+      {
+        "gene": "SMARCA4",
+        "mean_perm_auc_drop": 0.00111111111111111
+      },
+      {
+        "gene": "CCND3",
+        "mean_perm_auc_drop": 0.0010177777777777759
+      },
+      {
+        "gene": "CST3",
+        "mean_perm_auc_drop": 0.0010177777777777746
+      },
+      {
+        "gene": "CYFIP2",
+        "mean_perm_auc_drop": 0.0009646464646464621
+      },
+      {
+        "gene": "APLP2",
+        "mean_perm_auc_drop": 0.0008977777777777762
+      },
+      {
+        "gene": "MPO",
+        "mean_perm_auc_drop": 0.0007466666666666659
+      }
+    ]
+  },
+  {
+    "exp_id": "golub__mlp__mi__k_50__interp",
+    "cohort": "golub",
+    "model": "mlp",
+    "selector": "mi",
+    "k_spec": "50",
+    "jaccard_mean": 0.5121480039775842,
+    "jaccard_std": 0.05548680114618919,
+    "mean_biomarkers_per_fold": 3.88,
+    "biomarker_fold_rates": {
+      "CD19": 0.36,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 0.36,
+      "LYZ": 0.24,
+      "MME": 0.0,
+      "MPO": 0.92
+    },
+    "top_genes": [
+      {
+        "gene": "ADA",
+        "mean_perm_auc_drop": 0.003999999999999982
+      },
+      {
+        "gene": "ELANE",
+        "mean_perm_auc_drop": 0.0033333333333333383
+      },
+      {
+        "gene": "UBXN1",
+        "mean_perm_auc_drop": 0.002999999999999986
+      },
+      {
+        "gene": "MSH2",
+        "mean_perm_auc_drop": 0.0020000000000000018
+      },
+      {
+        "gene": "TCF3",
+        "mean_perm_auc_drop": 0.0016444444444444445
+      },
+      {
+        "gene": "CCND3",
+        "mean_perm_auc_drop": 0.001586666666666667
+      },
+      {
+        "gene": "CD33",
+        "mean_perm_auc_drop": 0.0011111111111111122
+      },
+      {
+        "gene": "NME4",
+        "mean_perm_auc_drop": 0.0011025641025641018
+      },
+      {
+        "gene": "MPO",
+        "mean_perm_auc_drop": 0.0010193236714975853
+      },
+      {
+        "gene": "RNASE2",
+        "mean_perm_auc_drop": 0.0008888888888888891
+      },
+      {
+        "gene": "RAG1",
+        "mean_perm_auc_drop": 0.0007460317460317469
+      },
+      {
+        "gene": "ZNF22",
+        "mean_perm_auc_drop": 0.0006666666666666673
+      },
+      {
+        "gene": "NREP",
+        "mean_perm_auc_drop": 0.0006666666666666635
+      },
+      {
+        "gene": "AZU1",
+        "mean_perm_auc_drop": 0.0005466666666666667
+      },
+      {
+        "gene": "CST3",
+        "mean_perm_auc_drop": 0.0005333333333333327
+      },
+      {
+        "gene": "CTSA",
+        "mean_perm_auc_drop": 0.0005252525252525259
+      },
+      {
+        "gene": "SPTAN1",
+        "mean_perm_auc_drop": 0.00046222222222222183
+      },
+      {
+        "gene": "CD79A",
+        "mean_perm_auc_drop": 0.00043961352657004754
+      },
+      {
+        "gene": "VPREB1",
+        "mean_perm_auc_drop": 0.0004259259259259249
+      },
+      {
+        "gene": "MYL6B",
+        "mean_perm_auc_drop": 0.00041830065359477035
+      }
+    ]
+  },
+  {
+    "exp_id": "golub__ft_transformer__anova__k_50__interp",
+    "cohort": "golub",
+    "model": "ft_transformer",
+    "selector": "anova",
+    "k_spec": "50",
+    "jaccard_mean": 0.5970346943652892,
+    "jaccard_std": 0.05740840201924753,
+    "mean_biomarkers_per_fold": 4.88,
+    "biomarker_fold_rates": {
+      "CD19": 0.8,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 0.68,
+      "LYZ": 0.4,
+      "MME": 0.0,
+      "MPO": 1.0
+    },
+    "top_genes": [
+      {
+        "gene": "IL7R",
+        "mean_perm_auc_drop": 0.0015555555555555511
+      },
+      {
+        "gene": "CLU",
+        "mean_perm_auc_drop": 0.0013911111111111108
+      },
+      {
+        "gene": "CCND3",
+        "mean_perm_auc_drop": 0.0013266666666666648
+      },
+      {
+        "gene": "STMN1",
+        "mean_perm_auc_drop": 0.0009722222222222195
+      },
+      {
+        "gene": "CD63",
+        "mean_perm_auc_drop": 0.0008912037037037041
+      },
+      {
+        "gene": "CD79A",
+        "mean_perm_auc_drop": 0.0008177777777777748
+      },
+      {
+        "gene": "TCL1A",
+        "mean_perm_auc_drop": 0.000733333333333331
+      },
+      {
+        "gene": "ZYX",
+        "mean_perm_auc_drop": 0.0006577777777777767
+      },
+      {
+        "gene": "POU2AF1",
+        "mean_perm_auc_drop": 0.0006515151515151494
+      },
+      {
+        "gene": "ELANE",
+        "mean_perm_auc_drop": 0.000647058823529412
+      },
+      {
+        "gene": "DNTT",
+        "mean_perm_auc_drop": 0.0005933333333333299
+      },
+      {
+        "gene": "SERPINB1",
+        "mean_perm_auc_drop": 0.0005833333333333229
+      },
+      {
+        "gene": "SPTAN1",
+        "mean_perm_auc_drop": 0.0005577777777777751
+      },
+      {
+        "gene": "SMARCA4",
+        "mean_perm_auc_drop": 0.00048015873015872824
+      },
+      {
+        "gene": "EZR",
+        "mean_perm_auc_drop": 0.00033333333333333213
+      },
+      {
+        "gene": "KIAA0391",
+        "mean_perm_auc_drop": 0.000319999999999998
+      },
+      {
+        "gene": "CD33",
+        "mean_perm_auc_drop": 0.0001733333333333354
+      },
+      {
+        "gene": "VPREB1",
+        "mean_perm_auc_drop": 3.333333333333548e-05
+      },
+      {
+        "gene": "ZNF22",
+        "mean_perm_auc_drop": 2.6315789473683046e-05
+      },
+      {
+        "gene": "MLLT11",
+        "mean_perm_auc_drop": 5.551115123125783e-18
+      }
+    ]
+  },
+  {
+    "exp_id": "golub__ft_transformer__mi__k_50__interp",
+    "cohort": "golub",
+    "model": "ft_transformer",
+    "selector": "mi",
+    "k_spec": "50",
+    "jaccard_mean": 0.5121480039775842,
+    "jaccard_std": 0.05548680114618919,
+    "mean_biomarkers_per_fold": 3.88,
+    "biomarker_fold_rates": {
+      "CD19": 0.36,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 0.36,
+      "LYZ": 0.24,
+      "MME": 0.0,
+      "MPO": 0.92
+    },
+    "top_genes": [
+      {
+        "gene": "PRMT5",
+        "mean_perm_auc_drop": 0.01399999999999998
+      },
+      {
+        "gene": "KYNU",
+        "mean_perm_auc_drop": 0.007043209876543208
+      },
+      {
+        "gene": "NME4",
+        "mean_perm_auc_drop": 0.005837606837606836
+      },
+      {
+        "gene": "ACADM",
+        "mean_perm_auc_drop": 0.0055555555555555575
+      },
+      {
+        "gene": "STMN1",
+        "mean_perm_auc_drop": 0.0037962962962962976
+      },
+      {
+        "gene": "CD63",
+        "mean_perm_auc_drop": 0.003446666666666663
+      },
+      {
+        "gene": "CLU",
+        "mean_perm_auc_drop": 0.0032929292929292893
+      },
+      {
+        "gene": "APLP2",
+        "mean_perm_auc_drop": 0.003077777777777773
+      },
+      {
+        "gene": "CYFIP2",
+        "mean_perm_auc_drop": 0.0026111111111111044
+      },
+      {
+        "gene": "CCND3",
+        "mean_perm_auc_drop": 0.0024222222222222197
+      },
+      {
+        "gene": "TRAC",
+        "mean_perm_auc_drop": 0.002399999999999994
+      },
+      {
+        "gene": "PTPRCAP",
+        "mean_perm_auc_drop": 0.0022272727272727205
+      },
+      {
+        "gene": "IL18",
+        "mean_perm_auc_drop": 0.002142857142857137
+      },
+      {
+        "gene": "ZYX",
+        "mean_perm_auc_drop": 0.002039999999999999
+      },
+      {
+        "gene": "TALDO1",
+        "mean_perm_auc_drop": 0.0020370370370370373
+      },
+      {
+        "gene": "TCF3",
+        "mean_perm_auc_drop": 0.002028888888888885
+      },
+      {
+        "gene": "IL7R",
+        "mean_perm_auc_drop": 0.0020277777777777785
+      },
+      {
+        "gene": "MSH2",
+        "mean_perm_auc_drop": 0.0020000000000000018
+      },
+      {
+        "gene": "CD79B",
+        "mean_perm_auc_drop": 0.0018333333333333311
+      },
+      {
+        "gene": "CD79A",
+        "mean_perm_auc_drop": 0.0017705314009661798
+      }
+    ]
+  },
+  {
+    "exp_id": "mile__mlp__anova__k_50__interp",
+    "cohort": "mile",
+    "model": "mlp",
+    "selector": "anova",
+    "k_spec": "50",
+    "jaccard_mean": 0.9029126749437516,
+    "jaccard_std": 0.03283483398818686,
+    "mean_biomarkers_per_fold": 3.0,
+    "biomarker_fold_rates": {
+      "CD19": 0.0,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 1.0,
+      "LYZ": 0.0,
+      "MME": 0.0,
+      "MPO": 0.0
+    },
+    "top_genes": [
+      {
+        "gene": "MPL",
+        "mean_perm_auc_drop": 0.0003643980065692492
+      },
+      {
+        "gene": "DNTT",
+        "mean_perm_auc_drop": 0.00031710839279645424
+      },
+      {
+        "gene": "KIT",
+        "mean_perm_auc_drop": 0.00025228564956392564
+      },
+      {
+        "gene": "ACTA2",
+        "mean_perm_auc_drop": 0.00023763506625890666
+      },
+      {
+        "gene": "LDLRAD4",
+        "mean_perm_auc_drop": 0.00021820999965528625
+      },
+      {
+        "gene": "BCL7A",
+        "mean_perm_auc_drop": 0.00020489296636087563
+      },
+      {
+        "gene": "BLK",
+        "mean_perm_auc_drop": 0.00019528485672215475
+      },
+      {
+        "gene": "STAR",
+        "mean_perm_auc_drop": 0.0001747870653528021
+      },
+      {
+        "gene": "CACNB3",
+        "mean_perm_auc_drop": 0.0001447077811756551
+      },
+      {
+        "gene": "RAG1",
+        "mean_perm_auc_drop": 0.00012343527013250344
+      },
+      {
+        "gene": "PYGL",
+        "mean_perm_auc_drop": 9.40593498697384e-05
+      },
+      {
+        "gene": "RAG2",
+        "mean_perm_auc_drop": 8.67199003284531e-05
+      },
+      {
+        "gene": "GATA2",
+        "mean_perm_auc_drop": 7.166949824441016e-05
+      },
+      {
+        "gene": "FAH",
+        "mean_perm_auc_drop": 7.129686261183732e-05
+      },
+      {
+        "gene": "LIG4",
+        "mean_perm_auc_drop": 6.288934194132317e-05
+      },
+      {
+        "gene": "SNTB1",
+        "mean_perm_auc_drop": 5.822176916976906e-05
+      },
+      {
+        "gene": "VPREB1",
+        "mean_perm_auc_drop": 5.211122437420989e-05
+      },
+      {
+        "gene": "LTBR",
+        "mean_perm_auc_drop": 3.5791142824792564e-05
+      },
+      {
+        "gene": "TTF1",
+        "mean_perm_auc_drop": 3.062823271792037e-05
+      },
+      {
+        "gene": "ASAH1",
+        "mean_perm_auc_drop": 2.8380337524056104e-05
+      }
+    ]
+  },
+  {
+    "exp_id": "mile__mlp__mi__k_50__interp",
+    "cohort": "mile",
+    "model": "mlp",
+    "selector": "mi",
+    "k_spec": "50",
+    "jaccard_mean": 0.8110392464611209,
+    "jaccard_std": 0.03971581537775456,
+    "mean_biomarkers_per_fold": 4.0,
+    "biomarker_fold_rates": {
+      "CD19": 1.0,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 1.0,
+      "LYZ": 0.0,
+      "MME": 0.0,
+      "MPO": 0.0
+    },
+    "top_genes": [
+      {
+        "gene": "DNTT",
+        "mean_perm_auc_drop": 0.0005189908256880645
+      },
+      {
+        "gene": "LDLRAD4",
+        "mean_perm_auc_drop": 0.0004228395061728174
+      },
+      {
+        "gene": "MPL",
+        "mean_perm_auc_drop": 0.00036948449104410355
+      },
+      {
+        "gene": "CSF3R",
+        "mean_perm_auc_drop": 0.0003448861705742345
+      },
+      {
+        "gene": "RAG1",
+        "mean_perm_auc_drop": 0.00028039302299239747
+      },
+      {
+        "gene": "LIG4",
+        "mean_perm_auc_drop": 0.0002645935161225692
+      },
+      {
+        "gene": "STAR",
+        "mean_perm_auc_drop": 0.0002633423943821447
+      },
+      {
+        "gene": "KIT",
+        "mean_perm_auc_drop": 0.00025137501415787856
+      },
+      {
+        "gene": "RAG2",
+        "mean_perm_auc_drop": 0.00022948918337296288
+      },
+      {
+        "gene": "ACTA2",
+        "mean_perm_auc_drop": 0.00022319062181446413
+      },
+      {
+        "gene": "BLK",
+        "mean_perm_auc_drop": 0.00021220070223127154
+      },
+      {
+        "gene": "ARL4A",
+        "mean_perm_auc_drop": 0.00021138294257559597
+      },
+      {
+        "gene": "SNTB1",
+        "mean_perm_auc_drop": 0.0002019384981311474
+      },
+      {
+        "gene": "TPSAB1",
+        "mean_perm_auc_drop": 0.0001813319741759989
+      },
+      {
+        "gene": "CD79B",
+        "mean_perm_auc_drop": 0.0001515026239286965
+      },
+      {
+        "gene": "LTBR",
+        "mean_perm_auc_drop": 0.000146776531883557
+      },
+      {
+        "gene": "HEXA",
+        "mean_perm_auc_drop": 0.00014013931362554156
+      },
+      {
+        "gene": "LEPROT",
+        "mean_perm_auc_drop": 0.0001336886963415826
+      },
+      {
+        "gene": "NR1H3",
+        "mean_perm_auc_drop": 0.00012538226299694256
+      },
+      {
+        "gene": "GATA2",
+        "mean_perm_auc_drop": 0.0001125026293221837
+      }
+    ]
+  },
+  {
+    "exp_id": "mile__ft_transformer__anova__k_50__interp",
+    "cohort": "mile",
+    "model": "ft_transformer",
+    "selector": "anova",
+    "k_spec": "50",
+    "jaccard_mean": 0.9029126749437516,
+    "jaccard_std": 0.03283483398818686,
+    "mean_biomarkers_per_fold": 3.0,
+    "biomarker_fold_rates": {
+      "CD19": 0.0,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 1.0,
+      "LYZ": 0.0,
+      "MME": 0.0,
+      "MPO": 0.0
+    },
+    "top_genes": [
+      {
+        "gene": "LTBR",
+        "mean_perm_auc_drop": 0.000473489353267631
+      },
+      {
+        "gene": "MPL",
+        "mean_perm_auc_drop": 0.00042235587269227735
+      },
+      {
+        "gene": "KIT",
+        "mean_perm_auc_drop": 0.0002772556348397406
+      },
+      {
+        "gene": "BLK",
+        "mean_perm_auc_drop": 0.00023273530411146347
+      },
+      {
+        "gene": "ACTA2",
+        "mean_perm_auc_drop": 0.0002181849586589766
+      },
+      {
+        "gene": "BCL7A",
+        "mean_perm_auc_drop": 0.00015902140672788279
+      },
+      {
+        "gene": "FRY",
+        "mean_perm_auc_drop": 0.00015632220523277283
+      },
+      {
+        "gene": "RAG1",
+        "mean_perm_auc_drop": 0.00015126628157210664
+      },
+      {
+        "gene": "DNTT",
+        "mean_perm_auc_drop": 0.00014998810737344018
+      },
+      {
+        "gene": "APLP2",
+        "mean_perm_auc_drop": 0.00013866802582400496
+      },
+      {
+        "gene": "ASAH1",
+        "mean_perm_auc_drop": 0.0001256620228791623
+      },
+      {
+        "gene": "STAR",
+        "mean_perm_auc_drop": 0.0001237025710726103
+      },
+      {
+        "gene": "LEPROT",
+        "mean_perm_auc_drop": 8.16538537773328e-05
+      },
+      {
+        "gene": "QSOX1",
+        "mean_perm_auc_drop": 7.097632800997489e-05
+      },
+      {
+        "gene": "FAH",
+        "mean_perm_auc_drop": 6.91805413976778e-05
+      },
+      {
+        "gene": "VPREB1",
+        "mean_perm_auc_drop": 5.489296636086459e-05
+      },
+      {
+        "gene": "AEBP1",
+        "mean_perm_auc_drop": 5.4856722165600436e-05
+      },
+      {
+        "gene": "POU2AF1",
+        "mean_perm_auc_drop": 5.1744251897169354e-05
+      },
+      {
+        "gene": "RNH1",
+        "mean_perm_auc_drop": 4.763449994338108e-05
+      },
+      {
+        "gene": "PLA2G4A",
+        "mean_perm_auc_drop": 4.698472363802675e-05
+      }
+    ]
+  },
+  {
+    "exp_id": "mile__ft_transformer__mi__k_50__interp",
+    "cohort": "mile",
+    "model": "ft_transformer",
+    "selector": "mi",
+    "k_spec": "50",
+    "jaccard_mean": 0.8110392464611209,
+    "jaccard_std": 0.03971581537775456,
+    "mean_biomarkers_per_fold": 4.0,
+    "biomarker_fold_rates": {
+      "CD19": 1.0,
+      "CD33": 1.0,
+      "CST3": 1.0,
+      "FAH": 1.0,
+      "LYZ": 0.0,
+      "MME": 0.0,
+      "MPO": 0.0
+    },
+    "top_genes": [
+      {
+        "gene": "PLA2G4A",
+        "mean_perm_auc_drop": 0.0007854938271604994
+      },
+      {
+        "gene": "FHL3",
+        "mean_perm_auc_drop": 0.0004103967444945821
+      },
+      {
+        "gene": "NR1H3",
+        "mean_perm_auc_drop": 0.00036238532110091095
+      },
+      {
+        "gene": "MPL",
+        "mean_perm_auc_drop": 0.00032998094752682567
+      },
+      {
+        "gene": "TMED1",
+        "mean_perm_auc_drop": 0.0002469135802469241
+      },
+      {
+        "gene": "TTF1",
+        "mean_perm_auc_drop": 0.00021738022426097013
+      },
+      {
+        "gene": "CTSD",
+        "mean_perm_auc_drop": 0.0001388888888888995
+      },
+      {
+        "gene": "FCGR1A",
+        "mean_perm_auc_drop": 0.0001311728395061773
+      },
+      {
+        "gene": "CLU",
+        "mean_perm_auc_drop": 0.0001215454751387124
+      },
+      {
+        "gene": "STAR",
+        "mean_perm_auc_drop": 0.0001203165703930227
+      },
+      {
+        "gene": "LEPROT",
+        "mean_perm_auc_drop": 9.886878468682604e-05
+      },
+      {
+        "gene": "QSOX1",
+        "mean_perm_auc_drop": 8.684618869633788e-05
+      },
+      {
+        "gene": "RUNX2",
+        "mean_perm_auc_drop": 6.172839506175531e-05
+      },
+      {
+        "gene": "ACTA2",
+        "mean_perm_auc_drop": 5.998527579566824e-05
+      },
+      {
+        "gene": "BLK",
+        "mean_perm_auc_drop": 5.394325518178644e-05
+      },
+      {
+        "gene": "LIG4",
+        "mean_perm_auc_drop": 3.669942584313924e-05
+      },
+      {
+        "gene": "CTSC",
+        "mean_perm_auc_drop": 2.2783189237488928e-05
+      },
+      {
+        "gene": "KIT",
+        "mean_perm_auc_drop": 1.230037376826401e-05
+      },
+      {
+        "gene": "RAG2",
+        "mean_perm_auc_drop": 5.059463132856231e-06
+      },
+      {
+        "gene": "FAH",
+        "mean_perm_auc_drop": 1.3285762827033258e-06
+      }
+    ]
+  }
+]
